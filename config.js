@@ -1,16 +1,17 @@
-// Ver.0.2 — バランスはすべて暫定値。ここで調整する。
+import {UPGRADES,RARITIES} from './upgrades.js?v=03';
+// Ver.0.3 — バランスはすべて暫定値。ここで調整する。
 export const CONFIG = {
-  version:'0.2', player:{maxHP:100,power:1,rate:1,range:1},
+  version:'0.3',rarities:RARITIES,stagePoints:1,rerolls:2, player:{maxHP:100,power:1,rate:1,range:1},
   arena:{size:640,contactRadius:27},
-  stage:{seconds:20,count:10,density:[1,1.3,1.6,2,2.5,3.2,4,5,6.5,8],spawnInterval:1.10,healFraction:.12,hpGrowth:1.30,damageGrowth:1.14,speedGrowth:1.025,maxEnemies:160},
+  stage:{seconds:20,count:10,density:[1.5,1.9,2.4,3,3.8,4.8,6,7.5,9.5,12],spawnInterval:1.10,healFraction:.12,hpGrowth:1.32,damageGrowth:1.15,speedGrowth:1.03,maxEnemies:220},
   xp:{base:40,growth:1.19,maxRequirement:1800},
-  limits:{slots:6,rate:8,range:1.9,weaponLevel:15,maxEffects:180},
+  limits:{slots:6,rate:12,range:3,weaponLevel:15,maxEffects:220,maxProjectiles:180,maxCount:12},
   enemies:[
-    {id:'normal',name:'スカウト',hp:9,speed:47,damage:5,xp:10,r:10,color:'#f48a79',unlock:1,weight:72},
-    {id:'fast',name:'ランナー',hp:7,speed:77,damage:4,xp:15,r:8,color:'#ffd16e',unlock:2,weight:18},
-    {id:'heavy',name:'ガーディアン',hp:30,speed:30,damage:10,xp:30,r:15,color:'#c190fa',unlock:3,weight:13},
-    {id:'elite',name:'エリート',hp:78,speed:36,damage:14,xp:100,r:19,color:'#f86cad',unlock:6,weight:4},
-    {id:'boss',name:'オーバーシア',hp:800,speed:28,damage:28,xp:500,r:28,color:'#ff527e',unlock:10,weight:0}
+    {id:'normal',name:'スカウト',hp:11,speed:51,damage:6,xp:10,r:10,color:'#f48a79',unlock:1,weight:72},
+    {id:'fast',name:'ランナー',hp:9,speed:82,damage:5,xp:15,r:8,color:'#ffd16e',unlock:2,weight:18},
+    {id:'heavy',name:'ガーディアン',hp:37,speed:33,damage:12,xp:30,r:15,color:'#c190fa',unlock:3,weight:13},
+    {id:'elite',name:'エリート',hp:98,speed:39,damage:17,xp:100,r:19,color:'#f86cad',unlock:6,weight:4},
+    {id:'boss',name:'オーバーシア',hp:960,speed:29,damage:30,xp:500,r:28,color:'#ff527e',unlock:10,weight:0}
   ],
   weapons:[
     {id:'pulse',name:'パルスキャノン',type:'直接攻撃',icon:'✦',color:'#73ffdc',desc:'近い敵へ高エネルギー弾を発射',damage:12,interval:.78,range:230},
@@ -23,11 +24,5 @@ export const CONFIG = {
     {id:'shock',name:'電磁衝撃波',type:'フィールド',icon:'◉',color:'#68abff',desc:'コアの周囲へ範囲衝撃波',damage:24,interval:2.2,range:145},
     {id:'plasma',name:'プラズマ領域',type:'フィールド',icon:'✺',color:'#e995ff',desc:'持続する領域で範囲ダメージ',damage:6,interval:.3,range:100}
   ],
-  upgrades:[
-    {id:'power',name:'出力増幅',icon:'✦',desc:'全兵器の攻撃力 +40%',factor:1.4},
-    {id:'speed',name:'高速処理',icon:'ϟ',desc:'全兵器の攻撃速度 +25%',factor:1.25},
-    {id:'range',name:'広域照準',icon:'◎',desc:'全兵器の射程・攻撃範囲 +15%',factor:1.15},
-    {id:'hp',name:'耐久強化',icon:'✚',desc:'最大HP +25%・25%回復',factor:1.25},
-    {id:'repair',name:'緊急修復',icon:'⊕',desc:'最大HPの50%を回復',factor:.5}
-  ]
+  upgrades:UPGRADES
 };

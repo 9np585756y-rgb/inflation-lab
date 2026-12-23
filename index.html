@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10151f"><title>INFLATION LAB | Ver.0.2</title><link rel="stylesheet" href="./style.css?v=02"></head>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10151f"><title>INFLATION LAB | Ver.0.3</title><link rel="stylesheet" href="./style.css?v=03"></head>
 <body><main>
-<header><div><div class="brand">INFLATION<span> LAB</span></div><div class="sub">コア防衛ローグライク <span>Ver.0.2</span></div></div><button id="pause" aria-label="一時停止" disabled>Ⅱ</button></header>
+<header><div><div class="brand">INFLATION<span> LAB</span></div><div class="sub">コア防衛ローグライク <span>Ver.0.3</span></div></div><div class="header-actions"><div class="point-box"><small>強化ポイント</small><strong id="points">0 PT</strong></div><button id="pause" aria-label="一時停止" disabled>Ⅱ</button></div></header>
 <div class="topline"><div><small>STAGE</small><strong id="stage">01 / 10</strong></div><div><small>LEVEL</small><strong id="level">1</strong></div><div><small>総討伐数</small><strong id="kills">0</strong></div><div><small>残り時間</small><strong id="time">20.0s</strong></div></div>
 <div class="progress"><div class="barhead"><span>経験値 XP</span><b id="quota">0 / 40</b></div><div class="track"><div id="xp" class="fill xp"></div></div></div>
 <div class="stage-track"><div id="timerFill"></div></div>
@@ -8,5 +8,5 @@
 <section class="hp"><div class="barhead"><span>耐久力 HP</span><b id="hp">100 / 100</b></div><div class="track"><div id="health" class="fill health"></div></div><div id="shieldRow" hidden><div class="barhead"><span>エネルギーバリア</span><b id="shield">0 / 0</b></div><div class="track"><div id="shieldFill" class="fill shield"></div></div></div></section>
 <div class="stats"><div><small>火力倍率</small><strong id="atk">×1</strong></div><div><small>攻撃速度</small><strong id="rate">×1</strong></div><div><small>総ダメージ</small><strong id="damage">0</strong></div><div><small>兵器数</small><strong id="slots">1 / 6</strong></div></div>
 <section class="loadout"><div class="barhead"><span>装備兵器</span><span>タップで詳細</span></div><div class="weapons" id="weapons"></div><p id="weaponDetail" hidden></p></section>
-<footer>敵撃破で経験値を獲得。20秒生存で新兵器を選ぼう。</footer>
-</main><script type="module" src="./game.js?v=02"></script></body></html>
+<details class="history"><summary>獲得済み強化 <b id="historyCount">0</b></summary><div id="history"></div></details><footer>敵撃破で経験値を獲得。20秒生存で兵器と強化ポイントを獲得。</footer>
+</main><script type="module" src="./game.js?v=03"></script></body></html>
