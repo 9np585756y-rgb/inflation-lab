@@ -1,17 +1,17 @@
-import {UPGRADES,RARITIES} from './upgrades.js?v=04';
-// Ver.0.4 — バランスはすべて暫定値。ここで調整する。
+import {UPGRADES,RARITIES} from './upgrades.js?v=05';
+// Ver.0.5 — バランスはすべて暫定値。ここで調整する。
 export const CONFIG = {
-  version:'0.4',rarities:RARITIES,stagePoints:1,rerolls:2,weaponRerolls:1, player:{maxHP:100,power:1,rate:1,range:1},
+  version:'0.5',rarities:RARITIES,stagePoints:1,rerolls:2,weaponRerolls:1, weaponChoices:5, weaponPicks:2, chest:{normalChance:.004,eliteChance:.35,luckyChance:.15,maxPerStage:1,normalCount:3,luckyCount:5}, player:{maxHP:100,power:1,rate:1,range:1},
   arena:{size:640,contactRadius:27},
-  stage:{seconds:20,count:10,density:[1.5,1.9,2.4,3,3.8,4.8,6,7.5,9.5,12],spawnInterval:1.10,healFraction:.12,hpGrowth:1.32,damageGrowth:1.15,speedGrowth:1.03,maxEnemies:220},
-  xp:{base:40,growth:1.19,maxRequirement:1800},
+  stage:{seconds:20,count:10,density:[6,7.6,9.6,12,15.2,19.2,24,30,38,48],spawnInterval:1.10,healFraction:.12,hpGrowth:1.32,damageGrowth:1.15,speedGrowth:1.03,maxEnemies:500},
+  xp:{base:50,growth:1.28,maxRequirement:3000},
   limits:{slots:6,rate:12,range:3,weaponLevel:15,maxEffects:220,maxProjectiles:180,maxCount:12},
   enemies:[
-    {id:'normal',name:'スカウト',hp:11,speed:51,damage:6,xp:10,r:10,color:'#f48a79',unlock:1,weight:72},
-    {id:'fast',name:'ランナー',hp:9,speed:82,damage:5,xp:15,r:8,color:'#ffd16e',unlock:2,weight:18},
-    {id:'heavy',name:'ガーディアン',hp:37,speed:33,damage:12,xp:30,r:15,color:'#c190fa',unlock:3,weight:13},
-    {id:'elite',name:'エリート',hp:98,speed:39,damage:17,xp:100,r:19,color:'#f86cad',unlock:6,weight:4},
-    {id:'boss',name:'オーバーシア',hp:960,speed:29,damage:30,xp:500,r:28,color:'#ff527e',unlock:10,weight:0}
+    {id:'normal',name:'スカウト',hp:6,speed:41,damage:.22,xp:3,r:7,color:'#f48a79',unlock:1,weight:72},
+    {id:'fast',name:'ランナー',hp:5,speed:67,damage:.28,xp:4,r:6,color:'#ffd16e',unlock:2,weight:18},
+    {id:'heavy',name:'ガーディアン',hp:22,speed:29,damage:1.6,xp:10,r:12,color:'#c190fa',unlock:3,weight:13},
+    {id:'elite',name:'エリート',hp:75,speed:34,damage:8,xp:35,r:17,color:'#f86cad',unlock:6,weight:4},
+    {id:'boss',name:'オーバーシア',hp:960,speed:29,damage:30,xp:150,r:28,color:'#ff527e',unlock:10,weight:0}
   ],
   weapons:[
     {id:'pulse',name:'パルスキャノン',type:'直接攻撃',element:'エネルギー',tags:['高速連射','会心特化'],icon:'✦',color:'#73ffdc',desc:'高速エネルギー弾',damage:12,interval:.78,range:230},

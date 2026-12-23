@@ -1,11 +1,14 @@
-import {CONFIG} from './config.js?v=04';
-import {DECKS} from './upgrades.js?v=04';
+import {CONFIG} from './config.js?v=05';
+import {DECKS} from './upgrades.js?v=05';
 const zero={x:0,y:0},dist=(a,b=zero)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(n,max)=>Math.min(max,Math.max(0,n));
+const dist2=(a,b=zero)=>(a.x-b.x)**2+(a.y-b.y)**2;
 const caps={crit:100,armor:75,regen:25,leech:5,slow:70,orbitCount:11,pulseCount:11,laserCount:11,chainCount:16,laserRepeat:100,teamwork:100,stunChance:100,fieldRepeat:100,supercrit:100,followup:6,singularity:8};
 const lasers=['laser','satellite','photon'],orbs=['drone','satellite','blade','missileSat','tesla','support'],shots=['pulse','drone','missile','missileSat','void'],blastWeapons=['missile','missileSat'],areaWeapons=['shock','plasma','gravity','photon','reactor','missile','missileSat','blade','void'],gravWeapons=['void','gravity'];
 export class Game {
  constructor(random=Math.random,config=CONFIG){this.rng=random;this.c=config;this.reset()}
- reset(){Object.assign(this,{state:'ready',stage:1,level:1,xp:0,kills:0,stageKills:0,elapsed:0,stageTime:0,spawnTimer:0,bossSpawned:false,enemyId:0,enemies:[],effects:[],projectiles:[],pending:[],deaths:[],fields:[],choices:[],stats:{...this.c.player},bonus:{},acquired:[],points:0,rerolls:0,weaponRerolls:0,choiceVersion:0,hp:this.c.player.maxHP,shield:0,totalDamage:0,weapons:[{id:'pulse',level:1,timer:0}],reviveUsed:false,shieldBurstAt:-99,damageSamples:[]})}
+ reset(){Object.assign(this,{state:'ready',stage:1,level:1,xp:0,kills:0,stageKills:0,elapsed:0,stageTime:0,spawnTimer:0,bossSpawned:false,enemyId:0,enemies:[],effects:[],projectiles:[],pending:[],deaths:[],fields:[],choices:[],stats:{...this.c.player},bonus:{},acquired:[],points:0,rerolls:0,weaponRerolls:0,weaponPicksRemaining:0,pickedWeapons:[],chests:0,chestHistory:[],lastChest:null,chestNoticeAt:-99,choiceVersion:0,hp:this.c.player.maxHP,shield:0,totalDamage:0,weapons:[{id:'pulse',level:1,timer:0}],reviveUsed:false,shieldBurstAt:-99,damageSamples:[]})}
+ selectStarter(id){if(this.state!=='ready'||!this.c.weapons.some(d=>d.id===id&&d.damage))return false;this.weapons=[{id,level:1,timer:0}];this.choiceVersion++;return true}
+ randomStarter(){const pool=this.c.weapons.filter(d=>d.damage&&d.id!==this.weapons[0].id);return this.selectStarter(pool[Math.floor(this.rng()*pool.length)].id)}
  start(){if(this.state==='ready')this.state='playing'}
  pause(){if(this.state==='playing')this.state='paused';else if(this.state==='paused')this.state='playing'}
  b(id){return this.bonus[id]||0}
@@ -52,12 +55,16 @@ export class Game {
   for(const u of [...this.shuffle(fresh),...this.shuffle(pool.filter(u=>exclude.includes(u.id)))]){if(out.length>=3)break;if(!out.some(x=>x.id===u.id))out.push({...u,slot:'自由枠'})}return out}
  reroll(){if(this.state==='upgrade'&&this.rerolls>0){this.rerolls--;this.choices=this.rollUpgrades(this.choices.map(u=>u.id))}
   else if(this.state==='weapon'&&this.weaponRerolls>0){this.weaponRerolls--;this.choices=this.rollWeapons(this.choices.map(u=>u.id))}else return false;this.choiceVersion++;return true}
- rollWeapons(exclude=[]){const eligible=this.c.weapons.filter(d=>{const w=this.weapons.find(w=>w.id===d.id);return w?w.level<this.c.limits.weaponLevel:this.weapons.length<this.c.limits.slots});return [...this.shuffle(eligible.filter(d=>!exclude.includes(d.id))),...this.shuffle(eligible.filter(d=>exclude.includes(d.id)))].slice(0,3).map(d=>{const w=this.weapons.find(w=>w.id===d.id);return {...d,name:d.name+(w?' Lv.'+(w.level+1):' NEW'),desc:w?'兵器Lv上昇・'+d.desc:d.desc}})}
- gainLevel(){if(this.xp<this.xpNeeded)return false;this.xp-=this.xpNeeded;this.level++;this.rerolls=this.c.rerolls;this.choices=this.rollUpgrades();this.choiceVersion++;this.state='upgrade';return true}
- stageEnd(){this.stageTime=this.c.stage.seconds;this.enemies=[];this.effects=[];this.projectiles=[];this.pending=[];this.deaths=[];this.fields=[];this.points+=this.c.stagePoints;if(this.stage>=this.c.stage.count){this.state='victory';this.choices=[];return}this.weaponRerolls=this.c.weaponRerolls;this.choices=this.rollWeapons();this.choiceVersion++;if(!this.choices.length){this.nextStage();return}this.state='weapon'}
- nextStage(){this.stage++;this.stageTime=0;this.stageKills=0;this.spawnTimer=0;this.bossSpawned=false;this.effects=[];this.hp=Math.min(this.stats.maxHP,this.hp+this.stats.maxHP*this.c.stage.healFraction);for(const w of this.weapons){w.timer=0;w.streak=0;w.focus=0;w.lastAttack=-99}this.choices=[];this.state='playing'}
+ weaponEligible(d){const w=this.weapons.find(w=>w.id===d.id);return w?w.level<this.c.limits.weaponLevel:this.weapons.length<this.c.limits.slots}
+ rollWeapons(exclude=[]){const eligible=this.c.weapons.filter(d=>this.weaponEligible(d)&&!this.pickedWeapons.includes(d.id));return [...this.shuffle(eligible.filter(d=>!exclude.includes(d.id))),...this.shuffle(eligible.filter(d=>exclude.includes(d.id)))].slice(0,this.c.weaponChoices).map(d=>this.weaponCard(d))}
+ weaponCard(d){const w=this.weapons.find(w=>w.id===d.id);return {...d,name:d.name+(w?' Lv.'+(w.level+1):' NEW'),desc:w?'兵器Lv上昇・'+d.desc:d.desc}}
+ openChests(){if(!this.chests)return;const c=this.c.chest;let results=[];for(let i=0;i<this.chests;i++){const lucky=this.rng()<c.luckyChance,n=lucky?c.luckyCount:c.normalCount,items=[];for(let j=0;j<n;j++){const pool=this.c.weapons.filter(d=>this.weaponEligible(d));if(!pool.length)break;const d=pool[Math.floor(this.rng()*pool.length)];this.addWeapon(d.id);items.push({id:d.id,level:this.weapons.find(w=>w.id===d.id).level})}results.push({stage:this.stage,lucky,items});}this.chestHistory.push(...results);this.lastChest=results.at(-1);this.chests=0;this.chestNoticeAt=this.elapsed}
+ finishReward(){this.openChests();this.nextStage()}
+  gainLevel(){if(this.xp<this.xpNeeded)return false;this.xp-=this.xpNeeded;this.level++;this.rerolls=this.c.rerolls;this.choices=this.rollUpgrades();this.choiceVersion++;this.state='upgrade';return true}
+ stageEnd(){this.stageTime=this.c.stage.seconds;this.enemies=[];this.effects=[];this.projectiles=[];this.pending=[];this.deaths=[];this.fields=[];this.points+=this.c.stagePoints;if(this.stage>=this.c.stage.count){this.openChests();this.state='victory';this.choices=[];return}this.weaponRerolls=this.c.weaponRerolls;this.weaponPicksRemaining=this.c.weaponPicks;this.pickedWeapons=[];this.choices=this.rollWeapons();this.choiceVersion++;if(!this.choices.length){this.finishReward();return}this.state='weapon'}
+ nextStage(){this.stage++;this.weaponPicksRemaining=0;this.pickedWeapons=[];this.stageTime=0;this.stageKills=0;this.spawnTimer=0;this.bossSpawned=false;this.effects=[];this.hp=Math.min(this.stats.maxHP,this.hp+this.stats.maxHP*this.c.stage.healFraction);for(const w of this.weapons){w.timer=0;w.streak=0;w.focus=0;w.lastAttack=-99}this.choices=[];this.state='playing'}
  choose(id,rank=0,targetId){if(!['upgrade','weapon'].includes(this.state))return false;const u=this.choices.find(x=>x.id===id);if(!u)return false;
-  if(this.state==='weapon'){if(rank!==0)return false;this.addWeapon(id);this.nextStage();return true}
+  if(this.state==='weapon'){if(rank!==0||!this.weaponEligible(u))return false;this.addWeapon(id);this.pickedWeapons.push(id);this.weaponPicksRemaining--;this.choices=this.choices.filter(d=>d.id!==id&&this.weaponEligible(d));this.choiceVersion++;if(this.weaponPicksRemaining<=0){this.finishReward();return true}if(!this.choices.length)this.choices=this.rollWeapons();if(!this.choices.length)this.finishReward();return true}
   const rarity=this.c.rarities[rank];if(!Number.isInteger(rank)||!rarity||this.points<rarity.cost||!this.eligible(u))return false;
   const target=id==='invest'?this.weapons.find(w=>w.id===targetId):null;if(id==='invest'&&!target)return false;
   const value=u.values[rank],v=value/100,oldShield=this.shieldMax;this.points-=rarity.cost;
@@ -70,17 +77,17 @@ export class Game {
   const a=this.rng()*Math.PI*2,r=this.c.arena.size/2-8,n=this.stage-1,s=this.c.stage,hp=d.hp*s.hpGrowth**n;this.enemies.push({id:++this.enemyId,kind:d.id,x:Math.cos(a)*r,y:Math.sin(a)*r,hp,maxHP:hp,speed:d.speed*s.speedGrowth**n,damage:d.damage*s.damageGrowth**n,xp:d.xp,r:d.r,color:d.color})}
  effect(e){if(this.effects.length>=this.c.limits.maxEffects)this.effects.shift();this.effects.push(e)}
  chance(p){return p>0&&this.rng()<Math.min(100,p)/100}
- targets(origin,range){return this.enemies.filter(e=>e.hp>0&&dist(e,origin)<=range).sort((a,b)=>dist(a,origin)-dist(b,origin))}
+ targets(origin,range){return this.enemies.filter(e=>e.hp>0&&dist2(e,origin)<=range*range).sort((a,b)=>dist2(a,origin)-dist2(b,origin))}
  recordDamage(actual){const bucket=Math.floor(this.elapsed*10);const last=this.damageSamples.at(-1);if(last?.bucket===bucket)last.damage+=actual;else this.damageSamples.push({bucket,damage:actual})}
  hit(enemy,damage,color,{crit=true,w=null,depth=0,proc=true}={}){if(enemy.hp<=0||!(damage>0)||!Number.isFinite(damage))return;
   if(['elite','boss'].includes(enemy.kind))damage*=this.m('giant');if(enemy.hp<=enemy.maxHP*.3)damage*=this.m('execute');
-  if(enemy.stunned>0)damage*=this.m('overcurrent');if(this.b('compress'))damage*=1+Math.min(10,this.enemies.filter(e=>e!==enemy&&e.hp>0&&dist(e,enemy)<=60).length)*this.b('compress')/100;
+  if(enemy.stunned>0)damage*=this.m('overcurrent');if(this.b('compress')){let nearby=0;for(const e of this.enemies)if(e!==enemy&&e.hp>0&&dist2(e,enemy)<=3600&&++nearby>=10)break;damage*=1+nearby*this.b('compress')/100}
   if(w&&lasers.includes(w.id)&&this.b('focus')){w.focus=(w.focusTarget===enemy.id&&this.elapsed-(w.focusTime??-99)<=2)?Math.min(5,(w.focus||0)+1):0;w.focusTarget=enemy.id;w.focusTime=this.elapsed;damage*=1+w.focus*this.b('focus')/100}
   if(crit&&this.chance(this.b('crit')+(w?.id==='rail'?25:0))){damage*=1.5+this.b('critDamage')/100;if(this.chance(this.b('supercrit')))damage*=2;damage*=this.m('critChain')}
   const actual=Math.min(enemy.hp,damage);enemy.hp-=damage;this.totalDamage+=actual;this.recordDamage(actual);this.hp=Math.min(this.stats.maxHP,this.hp+actual*this.b('leech')/100);
   if(proc&&enemy.hp>0){if(this.b('slow')){enemy.slow=Math.max(enemy.slow||0,1);enemy.slowRate=Math.max(enemy.slowRate||0,this.b('slow'))}if((enemy.stunAt??-99)<=this.elapsed-1&&this.chance(this.b('stunChance')+(w&&['chain','tesla','shock'].includes(w.id)?10:0))){enemy.stunned=.3;enemy.stunAt=this.elapsed}}
-  const killed=enemy.hp<=0;if(killed){this.kills++;this.stageKills++;this.xp+=enemy.xp*this.m('xp');if((this.b('deathBlast')&&depth<3)||(this.b('singularity')&&this.kills%20===0))this.deaths.push({x:enemy.x,y:enemy.y,maxHP:enemy.maxHP,depth,gravity:this.kills%20===0})}
-  this.effect({kind:'hit',x:enemy.x,y:enemy.y,damage,life:.35,maxLife:.35,color,killed})}
+  const killed=enemy.hp<=0;if(killed){this.kills++;this.stageKills++;this.xp+=enemy.xp*this.m('xp');const c=this.c.chest;if(this.chests<c.maxPerStage&&this.rng()<(enemy.kind==='elite'||enemy.kind==='boss'?c.eliteChance:c.normalChance)){this.chests++;this.effect({kind:'chest',x:enemy.x,y:enemy.y,life:1.5,maxLife:1.5,color:'#ffdc7b'})}if((this.b('deathBlast')&&depth<3)||(this.b('singularity')&&this.kills%20===0))this.deaths.push({x:enemy.x,y:enemy.y,maxHP:enemy.maxHP,depth,gravity:this.kills%20===0})}
+  if(proc||killed)this.effect({kind:'hit',x:enemy.x,y:enemy.y,damage,life:.35,maxLife:.35,color,killed})}
  area(o,range,damage,color,{w=null,depth=0,explosion=false,crit=true}={}){range=Math.min(620,range*this.m('fieldRange')*(explosion?this.m('blastRange'):1));const ts=this.targets(o,range),scale=1+Math.min(ts.length,10)*this.b('densityBonus')/100;for(const e of ts)this.hit(e,damage*scale*(explosion?this.m('blastPower'):1),color,{w,depth,crit});this.effect({kind:'ring',x:o.x,y:o.y,r:range,life:.38,maxLife:.38,color})}
  resolveDeaths(){while(this.deaths.length){const d=this.deaths.shift();if(this.b('deathBlast')&&d.depth<3)this.area(d,65,d.maxHP*this.b('deathBlast')/100*(1+d.depth*this.b('induction')/100),'#ffab68',{depth:d.depth+1,explosion:true,crit:false});if(d.gravity&&this.b('singularity'))this.gravity(d,100,this.b('singularity'),'#a88bf1',true)}}
  gravity(o,r,time,color,special=false){const a={x:o.x,y:o.y,r:Math.min(260,r*this.m('fieldRange')),life:time,color,special};if(special)this.fields=this.fields.filter(f=>!f.special);if(this.fields.length<24)this.fields.push(a)}
