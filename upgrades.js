@@ -1,840 +1,959 @@
-export const RARITIES=[
- {name:'COMMON',cost:0,color:'#c3cbd3'},
- {name:'RARE',cost:1,color:'#65b4ff'},
- {name:'EPIC',cost:3,color:'#cf95ff'},
- {name:'LEGENDARY',cost:5,color:'#ffd16e'}
-];
+export const RARITIES=[{name:'COMMON',cost:0,color:'#c3cbd3'},{name:'RARE',cost:1,color:'#65b4ff'},{name:'EPIC',cost:3,color:'#cf95ff'},{name:'LEGENDARY',cost:5,color:'#ffd16e'}];
+export const DECKS=["レーザー特化","衛星艦隊","高速連射","連鎖電撃","爆発連鎖","フィールド制圧","バリア反撃","重力制御","会心特化","背水特化"];
 export const UPGRADES=[
  {
   "id": "power",
-  "category": "base",
+  "category": "共通",
   "name": "出力増幅",
-  "effect": "全兵器攻撃力",
+  "effect": "全兵器攻撃力増加（%）",
   "values": [
    25,
    37.5,
    50,
    75
   ],
-  "unit": "%"
+  "tags": [
+   "共通",
+   "火力"
+  ]
  },
  {
   "id": "speed",
-  "category": "base",
+  "category": "共通",
   "name": "高速処理",
-  "effect": "全兵器攻撃速度",
+  "effect": "全兵器攻撃速度増加（%）",
   "values": [
    20,
    30,
    40,
    60
   ],
-  "unit": "%"
+  "tags": [
+   "共通",
+   "高速連射"
+  ]
  },
  {
   "id": "range",
-  "category": "base",
+  "category": "共通",
   "name": "広域照準",
-  "effect": "射程",
+  "effect": "射程増加（%）",
   "values": [
    15,
    22.5,
    30,
    45
   ],
-  "unit": "%"
- },
- {
-  "id": "crit",
-  "category": "base",
-  "name": "精密照準",
-  "effect": "会心率（ポイント）",
-  "values": [
-   8,
-   12,
-   16,
-   24
-  ],
-  "unit": "pt"
- },
- {
-  "id": "critDamage",
-  "category": "base",
-  "name": "臨界出力",
-  "effect": "会心ダメージ（ポイント）",
-  "values": [
-   40,
-   60,
-   80,
-   120
-  ],
-  "unit": "pt"
+  "tags": [
+   "共通",
+   "フィールド制圧"
+  ]
  },
  {
   "id": "hp",
-  "category": "base",
+  "category": "共通",
   "name": "耐久強化",
-  "effect": "最大HP",
+  "effect": "最大HP増加（%）",
   "values": [
    25,
    37.5,
    50,
    75
   ],
-  "unit": "%"
+  "tags": [
+   "共通",
+   "バリア反撃"
+  ]
  },
  {
   "id": "armor",
-  "category": "base",
+  "category": "共通",
   "name": "強化装甲",
-  "effect": "軽減率（ポイント）",
+  "effect": "被ダメージ軽減率（pt）",
   "values": [
    8,
    12,
    16,
    24
   ],
-  "unit": "pt"
+  "tags": [
+   "共通",
+   "バリア反撃",
+   "背水特化"
+  ]
  },
  {
   "id": "regen",
-  "category": "base",
+  "category": "共通",
   "name": "自己修復",
-  "effect": "毎秒最大HP回復",
+  "effect": "毎秒最大HP回復（%）",
   "values": [
    1,
    1.5,
    2,
    3
   ],
-  "unit": "%"
+  "tags": [
+   "共通",
+   "バリア反撃"
+  ]
  },
  {
   "id": "leech",
-  "category": "base",
+  "category": "共通",
   "name": "吸収回路",
-  "effect": "実与ダメージ吸収率（ポイント）",
+  "effect": "実与ダメージのHP吸収率（pt）",
   "values": [
    0.5,
    0.75,
    1,
    1.5
   ],
-  "unit": "pt"
+  "tags": [
+   "共通"
+  ]
  },
  {
   "id": "xp",
-  "category": "base",
+  "category": "共通",
   "name": "学習システム",
-  "effect": "XP獲得量",
+  "effect": "XP獲得量増加（%）",
   "values": [
    15,
    22.5,
    30,
    45
   ],
-  "unit": "%"
+  "tags": [
+   "共通"
+  ]
  },
  {
-  "id": "directPower",
-  "category": "group",
-  "name": "直接攻撃・火力",
-  "effect": "火力",
+  "id": "giant",
+  "category": "共通",
+  "name": "巨体特効",
+  "effect": "エリート・ボスへのダメージ増加（%）",
   "values": [
    40,
    60,
    80,
    120
   ],
-  "unit": "%",
-  "targets": [
-   "pulse",
-   "laser",
-   "chain"
+  "tags": [
+   "共通",
+   "会心特化"
   ]
  },
  {
-  "id": "directCount",
-  "category": "group",
-  "name": "直接攻撃・発射数（発）",
-  "effect": "発射数（発）",
-  "values": [
-   1,
-   2,
-   3,
-   4
-  ],
-  "unit": "発",
-  "targets": [
-   "pulse",
-   "laser",
-   "chain"
-  ]
- },
- {
-  "id": "pierce",
-  "category": "group",
-  "name": "直接攻撃・貫通数（体）",
-  "effect": "貫通数（体）",
-  "values": [
-   1,
-   2,
-   3,
-   4
-  ],
-  "unit": "体",
-  "targets": [
-   "pulse"
-  ]
- },
- {
-  "id": "projectileSpeed",
-  "category": "group",
-  "name": "直接攻撃・弾速",
-  "effect": "弾速",
-  "values": [
-   20,
-   30,
-   40,
-   60
-  ],
-  "unit": "%",
-  "targets": [
-   "pulse"
-  ]
- },
- {
-  "id": "orbitPower",
-  "category": "group",
-  "name": "衛星・火力",
-  "effect": "火力",
-  "values": [
-   40,
-   60,
-   80,
-   120
-  ],
-  "unit": "%",
-  "targets": [
-   "drone",
-   "satellite",
-   "blade"
-  ]
- },
- {
-  "id": "orbitCount",
-  "category": "group",
-  "name": "衛星・展開数（機）",
-  "effect": "展開数（機）",
-  "values": [
-   1,
-   2,
-   3,
-   4
-  ],
-  "unit": "機",
-  "targets": [
-   "drone",
-   "satellite",
-   "blade"
-  ]
- },
- {
-  "id": "orbitSpeed",
-  "category": "group",
-  "name": "衛星・周回速度",
-  "effect": "周回速度",
+  "id": "execute",
+  "category": "共通",
+  "name": "処刑回路",
+  "effect": "HP30%以下の敵へのダメージ増加（%）",
   "values": [
    25,
    37.5,
    50,
    75
   ],
-  "unit": "%",
-  "targets": [
-   "drone",
-   "satellite",
-   "blade"
-  ]
- },
- {
-  "id": "orbitRadius",
-  "category": "group",
-  "name": "衛星・周回半径",
-  "effect": "周回半径",
-  "values": [
-   15,
-   22.5,
-   30,
-   45
-  ],
-  "unit": "%",
-  "targets": [
-   "drone",
-   "satellite",
-   "blade"
-  ]
- },
- {
-  "id": "fieldPower",
-  "category": "group",
-  "name": "フィールド・火力",
-  "effect": "火力",
-  "values": [
-   40,
-   60,
-   80,
-   120
-  ],
-  "unit": "%",
-  "targets": [
-   "shock",
-   "plasma"
-  ]
- },
- {
-  "id": "fieldRange",
-  "category": "group",
-  "name": "フィールド・範囲",
-  "effect": "範囲",
-  "values": [
-   20,
-   30,
-   40,
-   60
-  ],
-  "unit": "%",
-  "targets": [
-   "shock",
-   "plasma"
-  ]
- },
- {
-  "id": "fieldDuration",
-  "category": "group",
-  "name": "フィールド・持続時間",
-  "effect": "持続時間",
-  "values": [
-   20,
-   30,
-   40,
-   60
-  ],
-  "unit": "%",
-  "targets": [
-   "plasma"
-  ]
- },
- {
-  "id": "fieldRate",
-  "category": "group",
-  "name": "フィールド・発動速度",
-  "effect": "発動速度",
-  "values": [
-   25,
-   37.5,
-   50,
-   75
-  ],
-  "unit": "%",
-  "targets": [
-   "shock",
-   "plasma"
-  ]
- },
- {
-  "id": "pulseCount",
-  "category": "weapon",
-  "name": "パルス・弾数（発）",
-  "effect": "弾数（発）",
-  "values": [
-   1,
-   2,
-   3,
-   4
-  ],
-  "unit": "発",
-  "targets": [
-   "pulse"
-  ]
- },
- {
-  "id": "bounce",
-  "category": "weapon",
-  "name": "パルス・跳弾数（回）",
-  "effect": "跳弾数（回）",
-  "values": [
-   1,
-   2,
-   3,
-   4
-  ],
-  "unit": "回",
-  "targets": [
-   "pulse"
-  ]
- },
- {
-  "id": "pulseBlast",
-  "category": "weapon",
-  "name": "パルス・着弾爆発：元ダメージ比",
-  "effect": "着弾爆発：元ダメージ比",
-  "values": [
-   30,
-   45,
-   60,
-   90
-  ],
-  "unit": "%",
-  "targets": [
-   "pulse"
+  "tags": [
+   "共通"
   ]
  },
  {
   "id": "laserCount",
-  "category": "weapon",
-  "name": "レーザー・照射本数（本）",
-  "effect": "照射本数（本）",
+  "category": "レーザー特化",
+  "name": "多重照射",
+  "effect": "レーザー本数追加（本）",
   "values": [
    1,
    2,
    3,
    4
   ],
-  "unit": "本",
+  "tags": [
+   "レーザー特化"
+  ],
   "targets": [
-   "laser"
+   "laser",
+   "satellite",
+   "photon"
   ]
  },
  {
   "id": "laserWidth",
-  "category": "weapon",
-  "name": "レーザー・太さ",
-  "effect": "太さ",
+  "category": "レーザー特化",
+  "name": "広域光線",
+  "effect": "レーザー幅増加（%）",
   "values": [
    40,
    60,
    80,
    120
   ],
-  "unit": "%",
+  "tags": [
+   "レーザー特化"
+  ],
   "targets": [
-   "laser"
+   "laser",
+   "satellite",
+   "photon"
+  ]
+ },
+ {
+  "id": "focus",
+  "category": "レーザー特化",
+  "name": "光学集中",
+  "effect": "同一敵に対する連続命中1回ごとのダメージ増加（%）",
+  "values": [
+   10,
+   15,
+   20,
+   30
+  ],
+  "tags": [
+   "レーザー特化",
+   "会心特化"
+  ],
+  "targets": [
+   "laser",
+   "satellite",
+   "photon"
   ]
  },
  {
   "id": "laserRepeat",
-  "category": "weapon",
-  "name": "レーザー・追加照射（回）",
-  "effect": "追加照射（回）",
+  "category": "レーザー特化",
+  "name": "再照射",
+  "effect": "レーザー攻撃時の追加照射発生率（pt）",
+  "values": [
+   20,
+   30,
+   40,
+   60
+  ],
+  "tags": [
+   "レーザー特化"
+  ],
+  "targets": [
+   "laser",
+   "satellite",
+   "photon"
+  ]
+ },
+ {
+  "id": "orbitCount",
+  "category": "衛星艦隊",
+  "name": "増援展開",
+  "effect": "各衛星兵器の展開数追加（機）",
   "values": [
    1,
    2,
    3,
    4
   ],
-  "unit": "回",
+  "tags": [
+   "衛星艦隊"
+  ],
   "targets": [
-   "laser"
+   "drone",
+   "satellite",
+   "blade",
+   "missileSat",
+   "tesla",
+   "support"
   ]
  },
  {
-  "id": "chainCount",
-  "category": "weapon",
-  "name": "連鎖電撃・連鎖数（体）",
-  "effect": "連鎖数（体）",
+  "id": "orbitSpeed",
+  "category": "衛星艦隊",
+  "name": "高速軌道",
+  "effect": "周回速度増加（%）",
+  "values": [
+   25,
+   37.5,
+   50,
+   75
+  ],
+  "tags": [
+   "衛星艦隊"
+  ],
+  "targets": [
+   "drone",
+   "satellite",
+   "blade",
+   "missileSat",
+   "tesla",
+   "support"
+  ]
+ },
+ {
+  "id": "fleet",
+  "category": "衛星艦隊",
+  "name": "艦隊共鳴",
+  "effect": "展開衛星1機ごとの全兵器火力増加（%）",
+  "values": [
+   4,
+   6,
+   8,
+   12
+  ],
+  "tags": [
+   "衛星艦隊",
+   "高速連射"
+  ]
+ },
+ {
+  "id": "teamwork",
+  "category": "衛星艦隊",
+  "name": "共同作戦",
+  "effect": "攻撃衛星の追加攻撃発生率（pt）",
+  "values": [
+   15,
+   22.5,
+   30,
+   45
+  ],
+  "tags": [
+   "衛星艦隊",
+   "高速連射"
+  ],
+  "targets": [
+   "drone",
+   "satellite",
+   "blade",
+   "missileSat",
+   "tesla"
+  ]
+ },
+ {
+  "id": "pulseCount",
+  "category": "高速連射",
+  "name": "多重射撃",
+  "effect": "弾丸系・ミサイル系の発射数追加（発）",
+  "values": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "tags": [
+   "高速連射"
+  ],
+  "targets": [
+   "pulse",
+   "drone",
+   "missile",
+   "missileSat",
+   "void"
+  ]
+ },
+ {
+  "id": "projectileSpeed",
+  "category": "高速連射",
+  "name": "高速弾",
+  "effect": "飛翔弾の弾速増加（%）",
+  "values": [
+   20,
+   30,
+   40,
+   60
+  ],
+  "tags": [
+   "高速連射"
+  ],
+  "targets": [
+   "pulse",
+   "drone",
+   "missile",
+   "missileSat",
+   "void"
+  ]
+ },
+ {
+  "id": "accelerate",
+  "category": "高速連射",
+  "name": "加速回路",
+  "effect": "連続攻撃1回ごとの攻撃速度増加（%）",
   "values": [
    2,
    3,
    4,
    6
   ],
-  "unit": "体",
+  "tags": [
+   "高速連射"
+  ]
+ },
+ {
+  "id": "followup",
+  "category": "高速連射",
+  "name": "追撃回路",
+  "effect": "基礎攻撃10回ごとの追加攻撃数（回）",
+  "values": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "tags": [
+   "高速連射",
+   "会心特化"
+  ]
+ },
+ {
+  "id": "chainCount",
+  "category": "連鎖電撃",
+  "name": "多重伝導",
+  "effect": "電撃の連鎖対象追加（体）",
+  "values": [
+   2,
+   3,
+   4,
+   6
+  ],
+  "tags": [
+   "連鎖電撃"
+  ],
   "targets": [
-   "chain"
+   "chain",
+   "tesla"
   ]
  },
  {
   "id": "chainRange",
-  "category": "weapon",
-  "name": "連鎖電撃・連鎖距離",
-  "effect": "連鎖距離",
+  "category": "連鎖電撃",
+  "name": "広域伝導",
+  "effect": "電撃連鎖距離増加（%）",
   "values": [
    20,
    30,
    40,
    60
   ],
-  "unit": "%",
-  "targets": [
-   "chain"
-  ]
- },
- {
-  "id": "stun",
-  "category": "weapon",
-  "name": "連鎖電撃・麻痺時間（秒）",
-  "effect": "麻痺時間（秒）",
-  "values": [
-   0.2,
-   0.3,
-   0.4,
-   0.6
+  "tags": [
+   "連鎖電撃"
   ],
-  "unit": "秒",
   "targets": [
-   "chain"
+   "chain",
+   "tesla"
   ]
  },
  {
-  "id": "droneCount",
-  "category": "weapon",
-  "name": "ドローン・機数（機）",
-  "effect": "機数（機）",
+  "id": "stunChance",
+  "category": "連鎖電撃",
+  "name": "感電回路",
+  "effect": "攻撃命中時の麻痺発生率（pt）",
   "values": [
-   1,
-   2,
-   3,
-   4
+   8,
+   12,
+   16,
+   24
   ],
-  "unit": "機",
-  "targets": [
-   "drone"
+  "tags": [
+   "連鎖電撃",
+   "重力制御"
   ]
  },
  {
-  "id": "droneRate",
-  "category": "weapon",
-  "name": "ドローン・攻撃速度",
-  "effect": "攻撃速度",
+  "id": "overcurrent",
+  "category": "連鎖電撃",
+  "name": "過電流",
+  "effect": "麻痺中の敵へのダメージ増加（%）",
   "values": [
-   35,
-   52.5,
-   70,
-   105
-  ],
-  "unit": "%",
-  "targets": [
-   "drone"
-  ]
- },
- {
-  "id": "retarget",
-  "category": "weapon",
-  "name": "ドローン・追尾弾の再捕捉回数",
-  "effect": "追尾弾の再捕捉回数",
-  "values": [
-   1,
-   2,
-   3,
-   4
-  ],
-  "unit": "",
-  "targets": [
-   "drone"
-  ]
- },
- {
-  "id": "satelliteCount",
-  "category": "weapon",
-  "name": "レーザー衛星・衛星数（機）",
-  "effect": "衛星数（機）",
-  "values": [
-   1,
-   2,
-   3,
-   4
-  ],
-  "unit": "機",
-  "targets": [
-   "satellite"
-  ]
- },
- {
-  "id": "sweep",
-  "category": "weapon",
-  "name": "レーザー衛星・レーザー掃射角度（度）",
-  "effect": "レーザー掃射角度（度）",
-  "values": [
-   20,
-   30,
    40,
-   60
-  ],
-  "unit": "°",
-  "targets": [
-   "satellite"
-  ]
- },
- {
-  "id": "bladeSize",
-  "category": "weapon",
-  "name": "ブレード・刃のサイズ",
-  "effect": "刃のサイズ",
-  "values": [
-   30,
-   45,
    60,
-   90
+   80,
+   120
   ],
-  "unit": "%",
-  "targets": [
-   "blade"
+  "tags": [
+   "連鎖電撃",
+   "会心特化"
   ]
  },
  {
-  "id": "bladeCount",
-  "category": "weapon",
-  "name": "ブレード・刃数（枚）",
-  "effect": "刃数（枚）",
+  "id": "deathBlast",
+  "category": "爆発連鎖",
+  "name": "撃破爆発",
+  "effect": "敵最大HPに対する爆発ダメージ比（%）",
   "values": [
-   1,
-   2,
+   10,
+   15,
+   20,
+   30
+  ],
+  "tags": [
+   "爆発連鎖",
+   "フィールド制圧"
+  ]
+ },
+ {
+  "id": "blastPower",
+  "category": "爆発連鎖",
+  "name": "高性能爆薬",
+  "effect": "爆発威力増加（%）",
+  "values": [
+   40,
+   60,
+   80,
+   120
+  ],
+  "tags": [
+   "爆発連鎖"
+  ]
+ },
+ {
+  "id": "blastRange",
+  "category": "爆発連鎖",
+  "name": "拡散爆薬",
+  "effect": "爆発半径増加（%）",
+  "values": [
+   20,
+   30,
+   40,
+   60
+  ],
+  "tags": [
+   "爆発連鎖",
+   "フィールド制圧"
+  ]
+ },
+ {
+  "id": "induction",
+  "category": "爆発連鎖",
+  "name": "誘爆反応",
+  "effect": "爆発連鎖1世代ごとの威力増加（%）",
+  "values": [
+   15,
+   22.5,
+   30,
+   45
+  ],
+  "tags": [
+   "爆発連鎖"
+  ]
+ },
+ {
+  "id": "fieldRange",
+  "category": "フィールド制圧",
+  "name": "領域拡張",
+  "effect": "範囲攻撃半径増加（%）",
+  "values": [
+   20,
+   30,
+   40,
+   60
+  ],
+  "tags": [
+   "フィールド制圧"
+  ]
+ },
+ {
+  "id": "fieldDuration",
+  "category": "フィールド制圧",
+  "name": "持続領域",
+  "effect": "持続範囲攻撃の効果時間増加（%）",
+  "values": [
+   25,
+   37.5,
+   50,
+   75
+  ],
+  "tags": [
+   "フィールド制圧"
+  ],
+  "targets": [
+   "plasma",
+   "gravity",
+   "reactor",
+   "void"
+  ]
+ },
+ {
+  "id": "fieldRepeat",
+  "category": "フィールド制圧",
+  "name": "多重領域",
+  "effect": "範囲攻撃の追加発動率（pt）",
+  "values": [
+   15,
+   22.5,
+   30,
+   45
+  ],
+  "tags": [
+   "フィールド制圧"
+  ]
+ },
+ {
+  "id": "densityBonus",
+  "category": "フィールド制圧",
+  "name": "密集特効",
+  "effect": "範囲内の敵1体ごとの範囲ダメージ増加（%）",
+  "values": [
    3,
-   4
+   4.5,
+   6,
+   9
   ],
-  "unit": "枚",
-  "targets": [
-   "blade"
-  ]
- },
- {
-  "id": "bladeSpeed",
-  "category": "weapon",
-  "name": "ブレード・回転速度",
-  "effect": "回転速度",
-  "values": [
-   35,
-   52.5,
-   70,
-   105
-  ],
-  "unit": "%",
-  "targets": [
-   "blade"
+  "tags": [
+   "フィールド制圧",
+   "重力制御"
   ]
  },
  {
   "id": "shieldCapacity",
-  "category": "weapon",
-  "name": "バリア・容量",
-  "effect": "容量",
+  "category": "バリア反撃",
+  "name": "多層装甲",
+  "effect": "バリア容量増加（%）",
   "values": [
    40,
    60,
    80,
    120
   ],
-  "unit": "%",
+  "tags": [
+   "バリア反撃"
+  ],
   "targets": [
-   "barrier"
+   "barrier",
+   "support"
   ]
  },
  {
   "id": "shieldRegen",
-  "category": "weapon",
-  "name": "バリア・再生速度",
-  "effect": "再生速度",
+  "category": "バリア反撃",
+  "name": "急速再生",
+  "effect": "バリア再生速度増加（%）",
   "values": [
    40,
    60,
    80,
    120
   ],
-  "unit": "%",
+  "tags": [
+   "バリア反撃"
+  ],
   "targets": [
-   "barrier"
+   "barrier",
+   "support"
   ]
  },
  {
   "id": "reflect",
-  "category": "weapon",
-  "name": "バリア・吸収量に対する反撃倍率",
-  "effect": "吸収量に対する反撃倍率",
+  "category": "バリア反撃",
+  "name": "反射回路",
+  "effect": "バリアが吸収したダメージに対する反撃比（%）",
   "values": [
    100,
    150,
    200,
    300
   ],
-  "unit": "%",
+  "tags": [
+   "バリア反撃",
+   "背水特化"
+  ],
   "targets": [
-   "barrier"
+   "barrier",
+   "support"
   ]
  },
  {
-  "id": "shockRange",
-  "category": "weapon",
-  "name": "衝撃波・範囲",
-  "effect": "範囲",
+  "id": "shieldBurst",
+  "category": "バリア反撃",
+  "name": "破壊衝動",
+  "effect": "バリア最大容量に対する消滅時衝撃波ダメージ比（%）",
   "values": [
-   30,
-   45,
-   60,
-   90
+   150,
+   225,
+   300,
+   450
   ],
-  "unit": "%",
+  "tags": [
+   "バリア反撃"
+  ],
   "targets": [
-   "shock"
+   "barrier",
+   "support"
   ]
  },
  {
-  "id": "knockback",
-  "category": "weapon",
-  "name": "衝撃波・押し戻し距離（画面座標）",
-  "effect": "押し戻し距離（画面座標）",
+  "id": "gravityPower",
+  "category": "重力制御",
+  "name": "重力増幅",
+  "effect": "引き寄せ速度増加（%）",
   "values": [
-   30,
-   45,
-   60,
-   90
+   25,
+   37.5,
+   50,
+   75
   ],
-  "unit": "",
-  "targets": [
-   "shock"
-  ]
- },
- {
-  "id": "shockEcho",
-  "category": "weapon",
-  "name": "衝撃波・追加波の威力（元ダメージ比）",
-  "effect": "追加波の威力（元ダメージ比）",
-  "values": [
-   30,
-   45,
-   60,
-   90
-  ],
-  "unit": "%",
-  "targets": [
-   "shock"
-  ]
- },
- {
-  "id": "plasmaRange",
-  "category": "weapon",
-  "name": "プラズマ・範囲",
-  "effect": "範囲",
-  "values": [
-   30,
-   45,
-   60,
-   90
-  ],
-  "unit": "%",
-  "targets": [
-   "plasma"
-  ]
- },
- {
-  "id": "plasmaPower",
-  "category": "weapon",
-  "name": "プラズマ・継続火力",
-  "effect": "継続火力",
-  "values": [
-   40,
-   60,
-   80,
-   120
-  ],
-  "unit": "%",
-  "targets": [
-   "plasma"
+  "tags": [
+   "重力制御"
   ]
  },
  {
   "id": "slow",
-  "category": "weapon",
-  "name": "プラズマ・減速率（ポイント）",
-  "effect": "減速率（ポイント）",
+  "category": "重力制御",
+  "name": "重力汚染",
+  "effect": "攻撃命中時の敵減速率（pt）",
   "values": [
    10,
    15,
    20,
    30
   ],
-  "unit": "pt",
-  "targets": [
-   "plasma"
+  "tags": [
+   "重力制御",
+   "フィールド制圧"
   ]
  },
  {
-  "id": "deathBlast",
-  "category": "special",
-  "name": "連鎖爆発",
-  "effect": "撃破時爆発：敵最大HP比",
+  "id": "compress",
+  "category": "重力制御",
+  "name": "圧縮破壊",
+  "effect": "近隣の敵1体ごとの対象へのダメージ増加（%）",
   "values": [
-   10,
-   15,
-   20,
-   30
+   4,
+   6,
+   8,
+   12
   ],
-  "unit": "%"
+  "tags": [
+   "重力制御",
+   "フィールド制圧"
+  ]
  },
  {
-  "id": "overclock",
-  "category": "special",
-  "name": "オーバークロック",
-  "effect": "開始5秒の攻撃速度",
+  "id": "singularity",
+  "category": "重力制御",
+  "name": "特異点生成",
+  "effect": "20討伐ごとの重力場持続時間（秒）",
+  "values": [
+   1,
+   1.5,
+   2,
+   3
+  ],
+  "tags": [
+   "重力制御",
+   "爆発連鎖"
+  ]
+ },
+ {
+  "id": "crit",
+  "category": "会心特化",
+  "name": "精密照準",
+  "effect": "会心率（pt）",
+  "values": [
+   8,
+   12,
+   16,
+   24
+  ],
+  "tags": [
+   "会心特化",
+   "高速連射"
+  ]
+ },
+ {
+  "id": "critDamage",
+  "category": "会心特化",
+  "name": "臨界出力",
+  "effect": "会心ダメージ倍率への加算（pt）",
   "values": [
    40,
    60,
    80,
    120
   ],
-  "unit": "%"
+  "tags": [
+   "会心特化"
+  ]
+ },
+ {
+  "id": "supercrit",
+  "category": "会心特化",
+  "name": "超会心",
+  "effect": "会心時にさらに2倍になる確率（pt）",
+  "values": [
+   10,
+   15,
+   20,
+   30
+  ],
+  "tags": [
+   "会心特化"
+  ]
+ },
+ {
+  "id": "critChain",
+  "category": "会心特化",
+  "name": "臨界連鎖",
+  "effect": "会心時の追加ダメージ比（%）",
+  "values": [
+   20,
+   30,
+   40,
+   60
+  ],
+  "tags": [
+   "会心特化",
+   "高速連射"
+  ]
  },
  {
   "id": "lastStand",
-  "category": "special",
+  "category": "背水特化",
   "name": "ラストスタンド",
-  "effect": "低HP時最大火力増",
+  "effect": "HP低下に応じた最大火力増加（%）",
   "values": [
    50,
    75,
    100,
    150
   ],
-  "unit": "%"
+  "tags": [
+   "背水特化"
+  ]
  },
  {
-  "id": "deathCharge",
-  "category": "special",
-  "name": "デスチャージ",
-  "effect": "10討伐ごとの衝撃波：パルス基礎攻撃比",
-  "values": [
-   100,
-   150,
-   200,
-   300
-  ],
-  "unit": "%"
- },
- {
-  "id": "giant",
-  "category": "special",
-  "name": "巨体特効",
-  "effect": "エリート・ボスへの与ダメージ",
+  "id": "berserk",
+  "category": "背水特化",
+  "name": "暴走回路",
+  "effect": "HP低下に応じた最大攻撃速度増加（%）",
   "values": [
    40,
    60,
    80,
    120
   ],
-  "unit": "%"
+  "tags": [
+   "背水特化"
+  ]
+ },
+ {
+  "id": "lastArmor",
+  "category": "背水特化",
+  "name": "限界防衛",
+  "effect": "HP低下に応じた最大軽減率（pt）",
+  "values": [
+   12,
+   18,
+   24,
+   36
+  ],
+  "tags": [
+   "背水特化"
+  ]
  },
  {
   "id": "overdrive",
-  "category": "special",
+  "category": "背水特化",
   "name": "過剰出力",
-  "effect": "最大HP−15%の代わりに火力上昇",
+  "effect": "最大HP15%減少と引き換えの全兵器火力増加（%）",
   "values": [
    35,
    52.5,
    70,
    105
   ],
-  "unit": "%"
+  "tags": [
+   "背水特化",
+   "会心特化"
+  ]
+ },
+ {
+  "id": "overclock",
+  "category": "その他・特殊",
+  "name": "オーバークロック",
+  "effect": "各ステージ開始5秒間の攻撃速度増加（%）",
+  "values": [
+   40,
+   60,
+   80,
+   120
+  ],
+  "tags": [
+   "その他・特殊",
+   "高速連射"
+  ]
+ },
+ {
+  "id": "emergency",
+  "category": "その他・特殊",
+  "name": "緊急起動",
+  "effect": "ラン中1回限定の致死回避時HP回復（最大HP比%）",
+  "values": [
+   20,
+   30,
+   40,
+   60
+  ],
+  "tags": [
+   "その他・特殊",
+   "背水特化"
+  ]
+ },
+ {
+  "id": "battleLearn",
+  "category": "その他・特殊",
+  "name": "戦闘学習",
+  "effect": "同一ステージ討伐10体ごとの火力増加（%）",
+  "values": [
+   5,
+   7.5,
+   10,
+   15
+  ],
+  "tags": [
+   "その他・特殊"
+  ]
+ },
+ {
+  "id": "timePower",
+  "category": "その他・特殊",
+  "name": "時間加速",
+  "effect": "同一ステージ経過5秒ごとの火力増加（%）",
+  "values": [
+   10,
+   15,
+   20,
+   30
+  ],
+  "tags": [
+   "その他・特殊"
+  ]
+ },
+ {
+  "id": "weaponResonance",
+  "category": "その他・特殊",
+  "name": "兵器共鳴",
+  "effect": "装備する異なる兵器1種ごとの火力増加（%）",
+  "values": [
+   5,
+   7.5,
+   10,
+   15
+  ],
+  "tags": [
+   "その他・特殊"
+  ]
+ },
+ {
+  "id": "invest",
+  "category": "その他・特殊",
+  "name": "集中投資",
+  "effect": "取得時に選んだ1兵器の火力増加（%）",
+  "values": [
+   60,
+   90,
+   120,
+   180
+  ],
+  "tags": [
+   "その他・特殊",
+   "火力"
+  ]
  }
 ];
-export function describe(u,rank){const v=u.values[rank];return u.effect+' '+(u.id==='overdrive'?'':'＋')+v+u.unit+(u.id==='overdrive'?'（獲得ごとに最大HP−15%）':'')}
+export function describe(u,rank){return u.effect+' ＋'+u.values[rank]}

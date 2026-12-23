@@ -1,72 +1,128 @@
-import {CONFIG} from './config.js?v=03';
-const dist=(a,b={x:0,y:0})=>Math.hypot(a.x-b.x,a.y-b.y),zero={x:0,y:0};
-const clamp=(n,max)=>Math.min(max,Math.max(0,n));
-const caps={crit:100,armor:75,regen:25,leech:5,slow:70,directCount:11,pierce:10,orbitCount:11,pulseCount:11,bounce:10,laserCount:11,laserRepeat:5,chainCount:16,stun:2,droneCount:11,retarget:6,satelliteCount:11,sweep:180,bladeCount:11,knockback:180};
+import {CONFIG} from './config.js?v=04';
+import {DECKS} from './upgrades.js?v=04';
+const zero={x:0,y:0},dist=(a,b=zero)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(n,max)=>Math.min(max,Math.max(0,n));
+const caps={crit:100,armor:75,regen:25,leech:5,slow:70,orbitCount:11,pulseCount:11,laserCount:11,chainCount:16,laserRepeat:100,teamwork:100,stunChance:100,fieldRepeat:100,supercrit:100,followup:6,singularity:8};
+const lasers=['laser','satellite','photon'],orbs=['drone','satellite','blade','missileSat','tesla','support'],shots=['pulse','drone','missile','missileSat','void'],blastWeapons=['missile','missileSat'],areaWeapons=['shock','plasma','gravity','photon','reactor','missile','missileSat','blade','void'],gravWeapons=['void','gravity'];
 export class Game {
-  constructor(random=Math.random,config=CONFIG){this.rng=random;this.c=config;this.reset()}
-  reset(){Object.assign(this,{state:'ready',stage:1,level:1,xp:0,kills:0,stageKills:0,elapsed:0,stageTime:0,spawnTimer:0,bossSpawned:false,enemyId:0,enemies:[],effects:[],projectiles:[],pending:[],deaths:[],choices:[],stats:{...this.c.player},bonus:{},acquired:[],points:0,rerolls:0,choiceVersion:0,hp:this.c.player.maxHP,shield:0,totalDamage:0,weapons:[{id:'pulse',level:1,timer:0}]})}
-  start(){if(this.state==='ready')this.state='playing'}
-  pause(){if(this.state==='playing')this.state='paused';else if(this.state==='paused')this.state='playing'}
-  b(id){return this.bonus[id]||0}
-  m(id){return 1+this.b(id)/100}
-  get xpNeeded(){return Math.min(this.c.xp.maxRequirement,Math.ceil(this.c.xp.base*this.c.xp.growth**(this.level-1)))}
-  get remaining(){return Math.max(0,this.c.stage.seconds-this.stageTime)}
-  get shieldMax(){const w=this.weapons.find(w=>w.id==='barrier');return w?this.def(w).capacity*(1+.45*(w.level-1))*this.m('shieldCapacity'):0}
-  def(w){return this.c.weapons.find(d=>d.id===w.id)}
-  shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(this.rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-  eligible(u){if(u.targets&&!u.targets.some(id=>this.weapons.some(w=>w.id===id)))return false;
-    if(u.id==='speed'&&this.stats.rate>=this.c.limits.rate||u.id==='range'&&this.stats.range>=this.c.limits.range)return false;
-    if(caps[u.id]!==undefined&&this.b(u.id)>=caps[u.id])return false;
-    return true}
-  rollUpgrades(exclude=[]){const pool=this.c.upgrades.filter(u=>this.eligible(u));const fresh=pool.filter(u=>!exclude.includes(u.id));return [...this.shuffle(fresh),...this.shuffle(pool.filter(u=>exclude.includes(u.id)))].slice(0,3)}
-  reroll(){if(this.state!=='upgrade'||this.rerolls<=0)return false;this.rerolls--;this.choices=this.rollUpgrades(this.choices.map(u=>u.id));this.choiceVersion++;return true}
-  rollWeapons(){const eligible=this.c.weapons.filter(d=>{const w=this.weapons.find(w=>w.id===d.id);return w?w.level<this.c.limits.weaponLevel:this.weapons.length<this.c.limits.slots});return this.shuffle(eligible).slice(0,3).map(d=>{const w=this.weapons.find(w=>w.id===d.id);return {...d,name:d.name+(w?' Lv.'+(w.level+1):' NEW'),desc:w?'所持兵器をレベルアップ':d.desc}})}
-  gainLevel(){if(this.xp<this.xpNeeded)return false;this.xp-=this.xpNeeded;this.level++;this.rerolls=this.c.rerolls;this.choices=this.rollUpgrades();this.choiceVersion++;this.state='upgrade';return true}
-  stageEnd(){this.stageTime=this.c.stage.seconds;this.enemies=[];this.effects=[];this.projectiles=[];this.pending=[];this.deaths=[];this.points+=this.c.stagePoints;if(this.stage>=this.c.stage.count){this.state='victory';this.choices=[];return}this.choices=this.rollWeapons();if(!this.choices.length){this.nextStage();return}this.state='weapon'}
-  nextStage(){this.stage++;this.stageTime=0;this.stageKills=0;this.spawnTimer=0;this.bossSpawned=false;this.effects=[];this.hp=Math.min(this.stats.maxHP,this.hp+this.stats.maxHP*this.c.stage.healFraction);for(const w of this.weapons)w.timer=0;this.choices=[];this.state='playing'}
-  choose(id,rank=0){if(!['upgrade','weapon'].includes(this.state))return false;const u=this.choices.find(x=>x.id===id);if(!u)return false;
-    if(this.state==='weapon'){if(rank!==0)return false;this.addWeapon(id);this.nextStage();return true}
-    const rarity=this.c.rarities[rank];if(!Number.isInteger(rank)||!rarity||this.points<rarity.cost||!this.eligible(u))return false;
-    const value=u.values[rank],v=value/100;this.points-=rarity.cost;
-    const oldShield=this.shieldMax;
-    switch(id){case 'power':this.stats.power*=1+v;break;case 'speed':this.stats.rate=Math.min(this.c.limits.rate,this.stats.rate*(1+v));break;case 'range':this.stats.range=Math.min(this.c.limits.range,this.stats.range*(1+v));break;case 'hp':this.hp+=this.stats.maxHP*v;this.stats.maxHP*=1+v;break;case 'overdrive':this.stats.maxHP*=.85;this.stats.power*=1+v;break;default:this.bonus[id]=caps[id]===undefined?this.b(id)+value:clamp(this.b(id)+value,caps[id]);}
-    if(id==='shieldCapacity')this.shield+=this.shieldMax-oldShield;
-    this.acquired.push({id,rank,value});this.hp=Math.min(this.hp,this.stats.maxHP);this.choices=[];this.state='playing';if(!this.gainLevel()&&this.remaining<=1e-8)this.stageEnd();return true
-  }
-  addWeapon(id){const w=this.weapons.find(w=>w.id===id);if(w){w.level=Math.min(this.c.limits.weaponLevel,w.level+1)}else if(this.weapons.length<this.c.limits.slots&&this.c.weapons.some(d=>d.id===id)){this.weapons.push({id,level:1,timer:0})}if(id==='barrier')this.shield=this.shieldMax}
-  spawn(forced){let d=forced?this.c.enemies.find(e=>e.id===forced):undefined;if(!d){const ds=this.c.enemies.filter(e=>e.unlock<=this.stage&&e.weight>0);let q=this.rng()*ds.reduce((a,e)=>a+e.weight,0);d=ds.find(e=>(q-=e.weight)<0)||ds.at(-1)}
-    const a=this.rng()*Math.PI*2,r=this.c.arena.size/2-8,n=this.stage-1,s=this.c.stage,hp=d.hp*s.hpGrowth**n;this.enemies.push({id:++this.enemyId,kind:d.id,x:Math.cos(a)*r,y:Math.sin(a)*r,hp,maxHP:hp,speed:d.speed*s.speedGrowth**n,damage:d.damage*s.damageGrowth**n,xp:d.xp,r:d.r,color:d.color})}
-  effect(e){if(this.effects.length>=this.c.limits.maxEffects)this.effects.shift();this.effects.push(e)}
-  hit(enemy,damage,color,{crit=true}={}){if(enemy.hp<=0||!(damage>0))return;if(['elite','boss'].includes(enemy.kind))damage*=this.m('giant');if(crit&&this.b('crit')>0&&this.rng()<this.b('crit')/100)damage*=1.5+this.b('critDamage')/100;const actual=Math.min(enemy.hp,damage);enemy.hp-=damage;this.totalDamage+=actual;this.hp=Math.min(this.stats.maxHP,this.hp+actual*this.b('leech')/100);const killed=enemy.hp<=0;if(killed){this.kills++;this.stageKills++;this.xp+=enemy.xp*this.m('xp');if(this.b('deathBlast')||this.b('deathCharge'))this.deaths.push({x:enemy.x,y:enemy.y,maxHP:enemy.maxHP,charge:this.kills%10===0})}this.effect({kind:'hit',x:enemy.x,y:enemy.y,damage,life:.35,maxLife:.35,color,killed})}
-  blast(o,range,damage,color){for(const e of this.targets(o,range))this.hit(e,damage,color,{crit:false});this.effect({kind:'ring',x:o.x,y:o.y,r:range,life:.38,maxLife:.38,color})}
-  resolveDeaths(){while(this.deaths.length){const d=this.deaths.shift();if(this.b('deathBlast'))this.blast(d,65,d.maxHP*this.b('deathBlast')/100,'#ffab68');if(d.charge&&this.b('deathCharge'))this.blast(zero,185,this.c.weapons[0].damage*this.stats.power*this.b('deathCharge')/100,'#facc79')}}
-  orbit(w,index=0,count=1){const phase={drone:0,satellite:1.8,blade:3.5}[w.id]||0,r=Math.min(290,({drone:95,satellite:150,blade:70}[w.id]||0)*this.m('orbitRadius')),a=this.elapsed*(w.id==='blade'?3.1*this.m('bladeSpeed'):w.id==='satellite'?.7:1.15)*this.m('orbitSpeed')+phase+index*2*Math.PI/count;return{x:Math.cos(a)*r,y:Math.sin(a)*r}}
-  count(w){let n=1+Math.floor((w.level-1)/2);if(this.def(w).type==='衛星')n+=this.b('orbitCount')+this.b({drone:'droneCount',satellite:'satelliteCount',blade:'bladeCount'}[w.id]);else if(['pulse','laser','chain'].includes(w.id))n+=this.b('directCount')+this.b(w.id==='pulse'?'pulseCount':w.id==='laser'?'laserCount':'');return Math.min(this.c.limits.maxCount,n)}
-  targets(origin,range){return this.enemies.filter(e=>e.hp>0&&dist(e,origin)<=range).sort((a,b)=>dist(a,origin)-dist(b,origin))}
-  range(w){const d=this.def(w);return Math.min(620,d.range*this.stats.range*(d.type==='フィールド'?this.m('fieldRange'):1)*this.m({plasma:'plasmaRange',shock:'shockRange',blade:'bladeSize'}[w.id]))}
-  power(w){const d=this.def(w);return d.damage*this.stats.power*1.48**(w.level-1)*this.m(d.type==='直接攻撃'?'directPower':d.type==='衛星'?'orbitPower':'fieldPower')*(w.id==='plasma'?this.m('plasmaPower'):1)*(1+this.b('lastStand')/100*(1-this.hp/this.stats.maxHP))}
-  line(o,t,range,damage,color,width,angle=0){const a=Math.atan2(t.y-o.y,t.x-o.x)+angle,ux=Math.cos(a),uy=Math.sin(a);for(const e of this.enemies){if(e.hp<=0)continue;const ex=e.x-o.x,ey=e.y-o.y,along=ex*ux+ey*uy,side=Math.abs(ex*uy-ey*ux);if(along>=0&&along<=range&&side<=e.r+width)this.hit(e,damage,color)}this.effect({kind:'beam',x:o.x,y:o.y,x2:o.x+range*ux,y2:o.y+range*uy,width,life:.22,maxLife:.22,color})}
-  launch(o,t,damage,w,range){if(this.projectiles.length>=this.c.limits.maxProjectiles)return;const pulse=w.id==='pulse';this.projectiles.push({x:o.x,y:o.y,target:t,damage,color:this.def(w).color,speed:Math.min(2400,720*(pulse?this.m('projectileSpeed'):1)),life:1.8,range,pulse,pierce:pulse?this.b('pierce'):0,bounce:pulse?this.b('bounce'):0,retarget:pulse?0:this.b('retarget'),visited:new Set()})}
-  moveProjectiles(dt){for(const p of this.projectiles){p.life-=dt;if(p.life<=0)continue;let t=p.target;if(t.hp<=0){if(p.retarget>0){t=this.targets(p,p.range).find(e=>!p.visited.has(e.id));p.retarget--;if(t)p.target=t;}if(!t||t.hp<=0){p.life=0;continue}}
-    const d=dist(t,p),move=p.speed*dt,ux=d?(t.x-p.x)/d:0,uy=d?(t.y-p.y)/d:0;if(d>move+t.r){p.x+=(t.x-p.x)/d*move;p.y+=(t.y-p.y)/d*move;continue}
-    p.x=t.x;p.y=t.y;p.visited.add(t.id);this.hit(t,p.damage,p.color);if(p.pulse&&this.b('pulseBlast'))this.blast(p,55,p.damage*this.b('pulseBlast')/100,p.color);
-    let next;if(p.pierce>0){next=this.targets(p,160).find(e=>!p.visited.has(e.id)&&(e.x-p.x)*ux+(e.y-p.y)*uy>0&&Math.abs((e.x-p.x)*uy-(e.y-p.y)*ux)<=e.r+12);if(next)p.pierce--}if(!next&&p.bounce>0){next=this.targets(p,125).find(e=>!p.visited.has(e.id));if(next)p.bounce--}if(next)p.target=next;else p.life=0;
-  }this.projectiles=this.projectiles.filter(p=>p.life>0)}
-  fire(w){const d=this.def(w),damage=this.power(w),range=this.range(w),count=this.count(w);
-    if(w.id==='pulse'){const ts=this.targets(zero,range);for(let i=0;i<count&&ts.length;i++)this.launch(zero,ts[i%ts.length],damage,w,range)}
-    else if(w.id==='laser'){const ts=this.targets(zero,range).slice(0,count),width=Math.min(60,(5+w.level*1.6)*this.m('laserWidth'));for(const t of ts){this.line(zero,t,range,damage,d.color,width);for(let k=1;k<=this.b('laserRepeat')&&this.pending.length<90;k++)this.pending.push({time:this.elapsed+k*.09,t:{x:t.x,y:t.y},range,damage,color:d.color,width})}}
-    else if(w.id==='chain'){const starts=this.targets(zero,range).slice(0,count);for(const target of starts){let start=zero,t=target;const visited=new Set();for(let i=0;t&&i<3+w.level+this.b('chainCount');i++){if(t.hp<=0)break;visited.add(t.id);this.hit(t,damage,d.color);t.stunned=Math.max(t.stunned||0,this.b('stun'));this.effect({kind:'chain',x:start.x,y:start.y,x2:t.x,y2:t.y,life:.25,maxLife:.25,color:d.color});start=t;t=this.targets(start,105*this.stats.range*this.m('chainRange')).find(e=>!visited.has(e.id))}}}
-    else if(['drone','satellite','blade'].includes(w.id)){for(let i=0;i<count;i++){const o=this.orbit(w,i,count),ts=this.targets(o,range);if(w.id==='blade'){for(const t of ts)this.hit(t,damage,d.color)}else if(ts.length){if(w.id==='drone')this.launch(o,ts[0],damage,w,range);else{const angle=this.b('sweep')*Math.PI/360;this.line(o,ts[0],range,damage,d.color,4+w.level);if(angle){this.line(o,ts[0],range,damage,d.color,4+w.level,angle);this.line(o,ts[0],range,damage,d.color,4+w.level,-angle)}}}}}
-    else if(w.id==='shock'||w.id==='plasma'){for(const t of this.targets(zero,range)){this.hit(t,damage,d.color);if(w.id==='shock'&&this.b('knockback')){const len=dist(t)||1;const push=Math.min(this.b('knockback'),Math.max(0,310-len));t.x+=t.x/len*push;t.y+=t.y/len*push}if(w.id==='plasma'){t.slow=Math.max(t.slow||0,.6);t.burn=Math.max(t.burn||0,.5*this.m('fieldDuration'));t.burnDamage=damage*.5}}if(w.id==='shock'){this.effect({kind:'ring',x:0,y:0,r:range,life:.4,maxLife:.4,color:d.color});if(this.b('shockEcho')&&this.pending.length<90)this.pending.push({time:this.elapsed+.23,blast:true,range,damage:damage*this.b('shockEcho')/100,color:d.color})}}
-  }
-  step(dt){if(this.state!=='playing')return;dt=Math.min(.1,Math.max(0,dt),this.remaining);if(dt<=0){if(this.remaining<=1e-8)this.stageEnd();return}this.elapsed+=dt;this.stageTime+=dt;this.hp=Math.min(this.stats.maxHP,this.hp+this.stats.maxHP*this.b('regen')/100*dt);for(const e of this.effects)e.life-=dt;this.effects=this.effects.filter(e=>e.life>0);
-    this.spawnTimer-=dt;const s=this.c.stage;while(this.spawnTimer<=0&&this.enemies.length<s.maxEnemies){this.spawn();this.spawnTimer+=s.spawnInterval/s.density[this.stage-1]}if(this.enemies.length>=s.maxEnemies)this.spawnTimer=Math.max(0,this.spawnTimer);
-    if(this.stage===s.count&&!this.bossSpawned&&this.stageTime>=4){this.spawn('boss');this.bossSpawned=true}
-    for(const w of this.weapons){const d=this.def(w);if(w.id==='barrier'){this.shield=Math.min(this.shieldMax,this.shield+d.regen*(1+.45*(w.level-1))*this.m('shieldRegen')*dt);continue}w.timer-=dt;let loops=0;const rate=Math.min(30,this.stats.rate*(this.stageTime<=5?this.m('overclock'):1)*(w.id==='drone'?this.m('droneRate'):w.id==='blade'?this.m('bladeSpeed'):d.type==='フィールド'?this.m('fieldRate'):1));while(w.timer<=0&&loops++<4){this.fire(w);w.timer+=d.interval/rate}}
-    this.moveProjectiles(dt);for(const p of this.pending.filter(p=>p.time<=this.elapsed)){if(p.blast)this.blast(zero,p.range,p.damage,p.color);else this.line(zero,p.t,p.range,p.damage,p.color,p.width)}this.pending=this.pending.filter(p=>p.time>this.elapsed);
-    for(const e of this.enemies){if(e.hp<=0)continue;if(e.burn>0){const t=Math.min(dt,e.burn);e.burn-=t;this.hit(e,e.burnDamage*t,'#e995ff',{crit:false})}}
-    this.resolveDeaths();this.enemies=this.enemies.filter(e=>e.hp>0);
-    for(const e of this.enemies){if(e.stunned>0){e.stunned-=dt;continue}const slow=e.slow>0?1-this.b('slow')/100:1;e.slow=Math.max(0,(e.slow||0)-dt);const d=dist(e),contact=this.c.arena.contactRadius+e.r*.4;if(d<=contact+1e-6){let harm=e.damage*dt*(1-this.b('armor')/100);const absorbed=Math.min(this.shield,harm);this.shield-=absorbed;harm-=absorbed;if(absorbed&&this.b('reflect'))this.hit(e,absorbed*this.b('reflect')/100,'#77e9d3',{crit:false});this.hp=Math.max(0,this.hp-harm);if(this.hp<=0){this.state='over';return}}else{const move=Math.min(d-contact,e.speed*slow*dt);e.x-=e.x/d*move;e.y-=e.y/d*move}}
-    this.resolveDeaths();this.enemies=this.enemies.filter(e=>e.hp>0);if(this.gainLevel())return;if(this.remaining<=1e-8)this.stageEnd()
-  }
+ constructor(random=Math.random,config=CONFIG){this.rng=random;this.c=config;this.reset()}
+ reset(){Object.assign(this,{state:'ready',stage:1,level:1,xp:0,kills:0,stageKills:0,elapsed:0,stageTime:0,spawnTimer:0,bossSpawned:false,enemyId:0,enemies:[],effects:[],projectiles:[],pending:[],deaths:[],fields:[],choices:[],stats:{...this.c.player},bonus:{},acquired:[],points:0,rerolls:0,weaponRerolls:0,choiceVersion:0,hp:this.c.player.maxHP,shield:0,totalDamage:0,weapons:[{id:'pulse',level:1,timer:0}],reviveUsed:false,shieldBurstAt:-99,damageSamples:[]})}
+ start(){if(this.state==='ready')this.state='playing'}
+ pause(){if(this.state==='playing')this.state='paused';else if(this.state==='paused')this.state='playing'}
+ b(id){return this.bonus[id]||0}
+ m(id){return 1+this.b(id)/100}
+ has(ids){return this.weapons.some(w=>ids.includes(w.id))}
+ def(w){return this.c.weapons.find(d=>d.id===w.id)}
+ get xpNeeded(){return Math.min(this.c.xp.maxRequirement,Math.ceil(this.c.xp.base*this.c.xp.growth**(this.level-1)))}
+ get remaining(){return Math.max(0,this.c.stage.seconds-this.stageTime)}
+ get types(){const r={'直接攻撃':0,'衛星':0,'フィールド':0};for(const w of this.weapons)r[this.def(w).type]++;return r}
+ groupCount(type){let n=0;for(const w of this.weapons)if(this.def(w).type===type)n++;return n}
+ get deckCounts(){const r=Object.fromEntries(DECKS.map(d=>[d,0]));for(const w of this.weapons)for(const tag of this.def(w).tags)if(tag in r)r[tag]++;for(const a of this.acquired){const u=this.c.upgrades.find(u=>u.id===a.id);for(const tag of u?.tags||[])if(tag in r)r[tag]++}return r}
+ get satellites(){return this.weapons.filter(w=>this.def(w).type==='衛星').reduce((n,w)=>n+this.count(w),0)}
+ get supportCount(){const w=this.weapons.find(w=>w.id==='support');return w?this.count(w):0}
+ get lowHP(){return clamp((1-this.hp/this.stats.maxHP)/.8,1)}
+ get reduction(){return clamp(this.b('armor')+this.b('lastArmor')*this.lowHP,75)}
+ get shieldMax(){return this.weapons.reduce((sum,w)=>{const d=this.def(w);return sum+(d.capacity||0)*(1+.45*(w.level-1))*(w.id==='support'?this.count(w):1)},0)*this.m('shieldCapacity')*(this.groupCount('フィールド')>=2?1.3:1)}
+ get shieldRegen(){return this.weapons.reduce((sum,w)=>{const d=this.def(w);return sum+(d.regen||0)*(1+.45*(w.level-1))*(w.id==='support'?this.count(w):1)},0)*this.m('shieldRegen')*(this.groupCount('フィールド')>=3?1.4:1)}
+ get effectivePower(){return this.stats.power*this.m('overdrive')*(1+this.b('lastStand')/100*this.lowHP)*(1+Math.min(12,this.satellites)*this.b('fleet')/100)*(1+this.supportCount*.08)*(1+Math.floor(this.stageKills/10)*this.b('battleLearn')/100)*(1+Math.floor(this.stageTime/5)*this.b('timePower')/100)*(1+this.weapons.length*this.b('weaponResonance')/100)}
+ get effectiveRate(){return this.stats.rate*(this.stageTime<=5?this.m('overclock'):1)*(1+this.b('berserk')/100*this.lowHP)}
+ get dps(){return this.damageSamples.reduce((n,s)=>n+s.damage,0)/Math.max(.25,Math.min(2,this.elapsed))}
+ shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(this.rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ eligible(u){if(u.targets&&!this.has(u.targets))return false;
+  if(u.id==='speed'&&this.stats.rate>=this.c.limits.rate||u.id==='range'&&this.stats.range>=this.c.limits.range)return false;
+  if(caps[u.id]!==undefined&&this.b(u.id)>=caps[u.id])return false;
+  if(u.id==='emergency'&&this.acquired.some(a=>a.id===u.id))return false;
+  if(['blastPower','blastRange','induction'].includes(u.id)&&!this.has(blastWeapons)&&!this.b('deathBlast'))return false;
+  if(u.id==='induction'&&!this.b('deathBlast'))return false;
+  if(['fieldRange','densityBonus'].includes(u.id)&&!this.has(areaWeapons)&&!this.b('deathBlast'))return false;
+  if(u.id==='fieldRepeat'&&!this.has(areaWeapons))return false;
+  if(['supercrit','critChain'].includes(u.id)&&!this.b('crit')&&!this.has(['rail']))return false;
+  if(u.id==='gravityPower'&&!this.has(gravWeapons)&&!this.b('singularity'))return false;
+  if(u.id==='overcurrent'&&!this.has(['chain','tesla'])&&!this.b('stunChance'))return false;
+  if(u.id==='fleet'&&!this.has(orbs))return false;
+  if(u.id==='orbitCount'&&this.weapons.filter(w=>orbs.includes(w.id)).every(w=>this.count(w)>=this.c.limits.maxCount))return false;
+  if(u.id==='pulseCount'&&this.weapons.filter(w=>shots.includes(w.id)).every(w=>this.shotCount(w)>=this.c.limits.maxCount))return false;
+  if(u.id==='laserCount'&&this.weapons.filter(w=>lasers.includes(w.id)).every(w=>this.laserCount(w)>=this.c.limits.maxCount))return false;
+  return true}
+ rollUpgrades(exclude=[]){const pool=this.c.upgrades.filter(u=>this.eligible(u)),fresh=pool.filter(u=>!exclude.includes(u.id)),out=[],dc=this.deckCounts;
+  const pick=(list,slot)=>{let a=list.filter(u=>!out.some(x=>x.id===u.id));if(!a.length)return;const u=a[Math.floor(this.rng()*a.length)];out.push({...u,slot})};
+  pick(fresh.filter(u=>u.category==='共通'),'共通枠');
+  const matching=fresh.filter(u=>u.category!=='共通'&&u.category!=='その他・特殊'&&u.tags.some(t=>dc[t]>0)&&!out.some(x=>x.id===u.id));
+  if(matching.length){const weighted=matching.flatMap(u=>Array(Math.min(12,1+u.tags.reduce((n,t)=>n+(dc[t]||0),0))).fill(u));pick(weighted,'相性枠')}
+  pick(fresh.filter(u=>u.category!=='共通'),'自由枠');
+  for(const u of [...this.shuffle(fresh),...this.shuffle(pool.filter(u=>exclude.includes(u.id)))]){if(out.length>=3)break;if(!out.some(x=>x.id===u.id))out.push({...u,slot:'自由枠'})}return out}
+ reroll(){if(this.state==='upgrade'&&this.rerolls>0){this.rerolls--;this.choices=this.rollUpgrades(this.choices.map(u=>u.id))}
+  else if(this.state==='weapon'&&this.weaponRerolls>0){this.weaponRerolls--;this.choices=this.rollWeapons(this.choices.map(u=>u.id))}else return false;this.choiceVersion++;return true}
+ rollWeapons(exclude=[]){const eligible=this.c.weapons.filter(d=>{const w=this.weapons.find(w=>w.id===d.id);return w?w.level<this.c.limits.weaponLevel:this.weapons.length<this.c.limits.slots});return [...this.shuffle(eligible.filter(d=>!exclude.includes(d.id))),...this.shuffle(eligible.filter(d=>exclude.includes(d.id)))].slice(0,3).map(d=>{const w=this.weapons.find(w=>w.id===d.id);return {...d,name:d.name+(w?' Lv.'+(w.level+1):' NEW'),desc:w?'兵器Lv上昇・'+d.desc:d.desc}})}
+ gainLevel(){if(this.xp<this.xpNeeded)return false;this.xp-=this.xpNeeded;this.level++;this.rerolls=this.c.rerolls;this.choices=this.rollUpgrades();this.choiceVersion++;this.state='upgrade';return true}
+ stageEnd(){this.stageTime=this.c.stage.seconds;this.enemies=[];this.effects=[];this.projectiles=[];this.pending=[];this.deaths=[];this.fields=[];this.points+=this.c.stagePoints;if(this.stage>=this.c.stage.count){this.state='victory';this.choices=[];return}this.weaponRerolls=this.c.weaponRerolls;this.choices=this.rollWeapons();this.choiceVersion++;if(!this.choices.length){this.nextStage();return}this.state='weapon'}
+ nextStage(){this.stage++;this.stageTime=0;this.stageKills=0;this.spawnTimer=0;this.bossSpawned=false;this.effects=[];this.hp=Math.min(this.stats.maxHP,this.hp+this.stats.maxHP*this.c.stage.healFraction);for(const w of this.weapons){w.timer=0;w.streak=0;w.focus=0;w.lastAttack=-99}this.choices=[];this.state='playing'}
+ choose(id,rank=0,targetId){if(!['upgrade','weapon'].includes(this.state))return false;const u=this.choices.find(x=>x.id===id);if(!u)return false;
+  if(this.state==='weapon'){if(rank!==0)return false;this.addWeapon(id);this.nextStage();return true}
+  const rarity=this.c.rarities[rank];if(!Number.isInteger(rank)||!rarity||this.points<rarity.cost||!this.eligible(u))return false;
+  const target=id==='invest'?this.weapons.find(w=>w.id===targetId):null;if(id==='invest'&&!target)return false;
+  const value=u.values[rank],v=value/100,oldShield=this.shieldMax;this.points-=rarity.cost;
+  const prev=this.b(id);this.bonus[id]=caps[id]===undefined?prev+value:clamp(prev+value,caps[id]);
+  switch(id){case 'power':this.stats.power+=v;break;case 'speed':this.stats.rate=Math.min(this.c.limits.rate,this.stats.rate+v);break;case 'range':this.stats.range=Math.min(this.c.limits.range,this.stats.range+v);break;case 'hp':{const diff=this.c.player.maxHP*v*.85**(this.acquired.filter(a=>a.id==='overdrive').length);this.stats.maxHP+=diff;this.hp+=diff;break}case 'overdrive':this.stats.maxHP*=.85;break;case 'invest':target.invest=(target.invest||0)+value;break}
+  this.shield=Math.min(this.shieldMax,this.shield+Math.max(0,this.shieldMax-oldShield));
+  this.acquired.push({id,rank,value,targetId});this.hp=Math.min(this.hp,this.stats.maxHP);this.choices=[];this.state='playing';if(!this.gainLevel()&&this.remaining<=1e-8)this.stageEnd();return true}
+ addWeapon(id){const old=this.shieldMax,w=this.weapons.find(w=>w.id===id);if(w)w.level=Math.min(this.c.limits.weaponLevel,w.level+1);else if(this.weapons.length<this.c.limits.slots&&this.c.weapons.some(d=>d.id===id))this.weapons.push({id,level:1,timer:0});this.shield=Math.min(this.shieldMax,this.shield+Math.max(0,this.shieldMax-old))}
+ spawn(forced){let d=forced?this.c.enemies.find(e=>e.id===forced):undefined;if(!d){const ds=this.c.enemies.filter(e=>e.unlock<=this.stage&&e.weight>0);let q=this.rng()*ds.reduce((a,e)=>a+e.weight,0);d=ds.find(e=>(q-=e.weight)<0)||ds.at(-1)}
+  const a=this.rng()*Math.PI*2,r=this.c.arena.size/2-8,n=this.stage-1,s=this.c.stage,hp=d.hp*s.hpGrowth**n;this.enemies.push({id:++this.enemyId,kind:d.id,x:Math.cos(a)*r,y:Math.sin(a)*r,hp,maxHP:hp,speed:d.speed*s.speedGrowth**n,damage:d.damage*s.damageGrowth**n,xp:d.xp,r:d.r,color:d.color})}
+ effect(e){if(this.effects.length>=this.c.limits.maxEffects)this.effects.shift();this.effects.push(e)}
+ chance(p){return p>0&&this.rng()<Math.min(100,p)/100}
+ targets(origin,range){return this.enemies.filter(e=>e.hp>0&&dist(e,origin)<=range).sort((a,b)=>dist(a,origin)-dist(b,origin))}
+ recordDamage(actual){const bucket=Math.floor(this.elapsed*10);const last=this.damageSamples.at(-1);if(last?.bucket===bucket)last.damage+=actual;else this.damageSamples.push({bucket,damage:actual})}
+ hit(enemy,damage,color,{crit=true,w=null,depth=0,proc=true}={}){if(enemy.hp<=0||!(damage>0)||!Number.isFinite(damage))return;
+  if(['elite','boss'].includes(enemy.kind))damage*=this.m('giant');if(enemy.hp<=enemy.maxHP*.3)damage*=this.m('execute');
+  if(enemy.stunned>0)damage*=this.m('overcurrent');if(this.b('compress'))damage*=1+Math.min(10,this.enemies.filter(e=>e!==enemy&&e.hp>0&&dist(e,enemy)<=60).length)*this.b('compress')/100;
+  if(w&&lasers.includes(w.id)&&this.b('focus')){w.focus=(w.focusTarget===enemy.id&&this.elapsed-(w.focusTime??-99)<=2)?Math.min(5,(w.focus||0)+1):0;w.focusTarget=enemy.id;w.focusTime=this.elapsed;damage*=1+w.focus*this.b('focus')/100}
+  if(crit&&this.chance(this.b('crit')+(w?.id==='rail'?25:0))){damage*=1.5+this.b('critDamage')/100;if(this.chance(this.b('supercrit')))damage*=2;damage*=this.m('critChain')}
+  const actual=Math.min(enemy.hp,damage);enemy.hp-=damage;this.totalDamage+=actual;this.recordDamage(actual);this.hp=Math.min(this.stats.maxHP,this.hp+actual*this.b('leech')/100);
+  if(proc&&enemy.hp>0){if(this.b('slow')){enemy.slow=Math.max(enemy.slow||0,1);enemy.slowRate=Math.max(enemy.slowRate||0,this.b('slow'))}if((enemy.stunAt??-99)<=this.elapsed-1&&this.chance(this.b('stunChance')+(w&&['chain','tesla','shock'].includes(w.id)?10:0))){enemy.stunned=.3;enemy.stunAt=this.elapsed}}
+  const killed=enemy.hp<=0;if(killed){this.kills++;this.stageKills++;this.xp+=enemy.xp*this.m('xp');if((this.b('deathBlast')&&depth<3)||(this.b('singularity')&&this.kills%20===0))this.deaths.push({x:enemy.x,y:enemy.y,maxHP:enemy.maxHP,depth,gravity:this.kills%20===0})}
+  this.effect({kind:'hit',x:enemy.x,y:enemy.y,damage,life:.35,maxLife:.35,color,killed})}
+ area(o,range,damage,color,{w=null,depth=0,explosion=false,crit=true}={}){range=Math.min(620,range*this.m('fieldRange')*(explosion?this.m('blastRange'):1));const ts=this.targets(o,range),scale=1+Math.min(ts.length,10)*this.b('densityBonus')/100;for(const e of ts)this.hit(e,damage*scale*(explosion?this.m('blastPower'):1),color,{w,depth,crit});this.effect({kind:'ring',x:o.x,y:o.y,r:range,life:.38,maxLife:.38,color})}
+ resolveDeaths(){while(this.deaths.length){const d=this.deaths.shift();if(this.b('deathBlast')&&d.depth<3)this.area(d,65,d.maxHP*this.b('deathBlast')/100*(1+d.depth*this.b('induction')/100),'#ffab68',{depth:d.depth+1,explosion:true,crit:false});if(d.gravity&&this.b('singularity'))this.gravity(d,100,this.b('singularity'),'#a88bf1',true)}}
+ gravity(o,r,time,color,special=false){const a={x:o.x,y:o.y,r:Math.min(260,r*this.m('fieldRange')),life:time,color,special};if(special)this.fields=this.fields.filter(f=>!f.special);if(this.fields.length<24)this.fields.push(a)}
+ orbit(w,index=0,count=1){const d=this.def(w),phase=this.c.weapons.indexOf(d)*.9,r=d.orbit||0,a=this.elapsed*(d.orbitRate||1)*this.m('orbitSpeed')+phase+index*2*Math.PI/count;return{x:Math.cos(a)*r,y:Math.sin(a)*r}}
+ count(w){let n=1+Math.floor((w.level-1)/2);if(orbs.includes(w.id))n+=this.b('orbitCount')+(this.groupCount('衛星')>=2?1:0);return Math.min(this.c.limits.maxCount,n)}
+ shotCount(w){return Math.min(this.c.limits.maxCount,(orbs.includes(w.id)?1:this.count(w))+this.b('pulseCount'))}
+ laserCount(w){return Math.min(this.c.limits.maxCount,(orbs.includes(w.id)?1:this.count(w))+this.b('laserCount'))}
+ range(w){const d=this.def(w);return Math.min(620,(d.range||0)*this.stats.range*(d.type==='フィールド'&&this.groupCount('フィールド')>=2?1.3:1))}
+ power(w){const d=this.def(w);return (d.damage||0)*this.effectivePower*1.48**(w.level-1)*(1+(w.invest||0)/100)*(d.type==='直接攻撃'&&this.groupCount('直接攻撃')>=2?1.3:d.type==='衛星'&&this.groupCount('衛星')>=3?1.5:1)*(w.id==='reactor'?1+this.lowHP*1.5:1)}
+ rate(w){const d=this.def(w),streak=this.elapsed-(w.lastAttack??-99)<=1?(w.streak||0):0;return Math.min(30,this.effectiveRate*(1+streak*this.b('accelerate')/100)*(d.type==='直接攻撃'&&this.groupCount('直接攻撃')>=3?1.3:d.type==='フィールド'&&this.groupCount('フィールド')>=3?1.4:1))}
+ line(o,t,range,damage,color,width,w){const a=Math.atan2(t.y-o.y,t.x-o.x),ux=Math.cos(a),uy=Math.sin(a);for(const e of this.enemies){if(e.hp<=0)continue;const ex=e.x-o.x,ey=e.y-o.y,along=ex*ux+ey*uy,side=Math.abs(ex*uy-ey*ux);if(along>=0&&along<=range&&side<=e.r+width)this.hit(e,damage,color,{w})}this.effect({kind:'beam',x:o.x,y:o.y,x2:o.x+range*ux,y2:o.y+range*uy,width,life:.22,maxLife:.22,color})}
+ launch(o,t,damage,w,range){if(this.projectiles.length>=this.c.limits.maxProjectiles)return;this.projectiles.push({x:o.x,y:o.y,target:t,damage,color:this.def(w).color,speed:Math.min(2400,(blastWeapons.includes(w.id)?470:720)*this.m('projectileSpeed')),life:2,range,w})}
+ moveProjectiles(dt){for(const p of this.projectiles){p.life-=dt;if(p.life<=0)continue;let t=p.target;if(t.hp<=0){t=this.targets(p,p.range)[0];if(!t){p.life=0;continue}p.target=t}const d=dist(t,p),move=p.speed*dt;if(d>move+t.r){p.x+=(t.x-p.x)/d*move;p.y+=(t.y-p.y)/d*move;continue}
+  p.x=t.x;p.y=t.y;if(blastWeapons.includes(p.w.id))this.area(p,55,p.damage,p.color,{w:p.w,explosion:true});else{this.hit(t,p.damage,p.color,{w:p.w});if(p.w.id==='void')this.gravity(p,95,1.2*this.m('fieldDuration'),p.color)}p.life=0
+ }this.projectiles=this.projectiles.filter(p=>p.life>0)}
+ chain(o,t,damage,w){const visited=new Set(),d=this.def(w);let start=o;for(let i=0;t&&i<3+w.level+this.b('chainCount');i++){if(t.hp<=0)break;visited.add(t.id);this.hit(t,damage,d.color,{w});this.effect({kind:'chain',x:start.x,y:start.y,x2:t.x,y2:t.y,life:.25,maxLife:.25,color:d.color});start=t;t=this.targets(start,105*this.stats.range*this.m('chainRange')).find(e=>!visited.has(e.id))}}
+ fire(w,extra=false){const d=this.def(w);if(!d.damage)return false;const damage=this.power(w),range=this.range(w),count=this.count(w);let fired=false;
+  const shoot=(o)=>{const ts=this.targets(o,range);if(ts.length){fired=true;for(let i=0;i<this.shotCount(w);i++)this.launch(o,ts[i%ts.length],damage,w,range)}};
+  const beam=(o)=>{const ts=this.targets(o,range);if(ts.length){fired=true;for(let i=0;i<this.laserCount(w);i++)this.line(o,ts[i%ts.length],range,damage,d.color,Math.min(55,(5+w.level*1.6)*this.m('laserWidth')),w)}};
+  const zap=(o)=>{const ts=this.targets(o,range);if(ts.length){fired=true;for(const t of ts.slice(0,orbs.includes(w.id)?1:count))this.chain(o,t,damage,w)}};
+  if(['pulse','missile','void'].includes(w.id))shoot(zero);
+  else if(w.id==='laser')beam(zero);
+  else if(w.id==='rail'){const t=this.targets(zero,range)[0];if(t){fired=true;this.line(zero,t,range,damage,d.color,3,w)}}
+  else if(w.id==='chain')zap(zero);
+  else if(orbs.includes(w.id)){for(let i=0;i<count;i++){const o=this.orbit(w,i,count);if(w.id==='blade'){const ts=this.targets(o,range*this.m('fieldRange'));for(const t of ts)this.hit(t,damage,d.color,{w});fired||=ts.length>0}else if(w.id==='satellite')beam(o);else if(w.id==='tesla')zap(o);else shoot(o)}}
+  else if(w.id==='gravity'){const t=this.targets(zero,range)[0];if(t){fired=true;const len=dist(t)||1,o=len<110?{x:t.x/len*110,y:t.y/len*110}:t;this.gravity(o,100,1.4*this.m('fieldDuration'),d.color);this.area(o,100,damage,d.color,{w})}}
+  else if(w.id==='photon'){fired=this.targets(zero,range*this.m('fieldRange')).length>0;for(let i=0;i<this.laserCount(w);i++)this.area(zero,range*this.m('laserWidth'),damage,d.color,{w})}
+  else if(['shock','plasma','reactor'].includes(w.id)){const ts=this.targets(zero,range*this.m('fieldRange'));fired=ts.length>0;this.area(zero,range,damage,d.color,{w});for(const t of ts){if(t.hp<=0)continue;if(w.id==='shock'){const len=dist(t)||1,push=Math.min(22,Math.max(0,310-len));t.x+=t.x/len*push;t.y+=t.y/len*push}else{t.burn=Math.max(t.burn||0,.5*this.m('fieldDuration'));t.burnDamage=damage*.5;if(w.id==='plasma'){t.slow=Math.max(t.slow||0,.6);t.slowRate=Math.max(t.slowRate||0,12)}}}}
+  if(!fired||extra)return fired;
+  w.streak=this.elapsed-(w.lastAttack??-99)<=1?Math.min(10,(w.streak||0)+1):1;w.lastAttack=this.elapsed;w.attacks=(w.attacks||0)+1;
+  let extras=0;if(lasers.includes(w.id)&&this.chance(this.b('laserRepeat')))extras++;if(orbs.includes(w.id)&&this.chance(this.b('teamwork')))extras++;if(areaWeapons.includes(w.id)&&this.chance(this.b('fieldRepeat')))extras++;if(w.attacks%10===0)extras+=this.b('followup');
+  for(let i=0;i<extras&&this.pending.length<80;i++)this.pending.push({time:this.elapsed+.07*(i+1),w});return true}
+ step(dt){if(this.state!=='playing')return;dt=Math.min(.1,Math.max(0,dt),this.remaining);if(dt<=0){if(this.remaining<=1e-8)this.stageEnd();return}this.elapsed+=dt;this.stageTime+=dt;this.damageSamples=this.damageSamples.filter(s=>s.bucket>=Math.floor((this.elapsed-2)*10));this.hp=Math.min(this.stats.maxHP,this.hp+this.stats.maxHP*this.b('regen')/100*dt);for(const e of this.effects)e.life-=dt;this.effects=this.effects.filter(e=>e.life>0);
+  this.shield=Math.min(this.shieldMax,this.shield+this.shieldRegen*dt);
+  this.spawnTimer-=dt;const s=this.c.stage;while(this.spawnTimer<=0&&this.enemies.length<s.maxEnemies){this.spawn();this.spawnTimer+=s.spawnInterval/s.density[this.stage-1]}if(this.enemies.length>=s.maxEnemies)this.spawnTimer=Math.max(0,this.spawnTimer);
+  if(this.stage===s.count&&!this.bossSpawned&&this.stageTime>=4){this.spawn('boss');this.bossSpawned=true}
+  for(const w of this.weapons){const d=this.def(w);if(!d.damage)continue;w.timer-=dt;let loops=0;while(w.timer<=0&&loops++<4){this.fire(w);w.timer+=d.interval/this.rate(w)}}
+  const due=this.pending.filter(p=>p.time<=this.elapsed);this.pending=this.pending.filter(p=>p.time>this.elapsed);for(const p of due)this.fire(p.w,true);this.moveProjectiles(dt);
+  for(const e of this.enemies){if(e.hp<=0)continue;if(e.burn>0){const t=Math.min(dt,e.burn);e.burn-=t;this.hit(e,e.burnDamage*t,'#e995ff',{crit:false,proc:false})}}
+  this.resolveDeaths();this.enemies=this.enemies.filter(e=>e.hp>0);
+  for(const f of this.fields){f.life-=dt;for(const e of this.enemies){const d=dist(e,f);if(d>0&&d<=f.r){const move=Math.min(d,70*this.m('gravityPower')*dt*(e.kind==='boss'?.3:1));e.x+=(f.x-e.x)/d*move;e.y+=(f.y-e.y)/d*move}}}this.fields=this.fields.filter(f=>f.life>0);
+  for(const e of this.enemies){if(e.hp<=0)continue;if(e.stunned>0){e.stunned-=dt;continue}const slow=e.slow>0?1-clamp(e.slowRate||0,70)/100:1;e.slow=Math.max(0,(e.slow||0)-dt);if(!e.slow)e.slowRate=0;const d=dist(e),contact=this.c.arena.contactRadius+e.r*.4;if(d<=contact+1e-6){let harm=e.damage*dt*(1-this.reduction/100);const old=this.shield,absorbed=Math.min(this.shield,harm);this.shield-=absorbed;harm-=absorbed;if(absorbed&&this.b('reflect'))this.hit(e,absorbed*this.b('reflect')/100,'#77e9d3',{crit:false,proc:false});if(old>0&&this.shield<=0&&this.b('shieldBurst')&&this.elapsed-this.shieldBurstAt>=5){this.shieldBurstAt=this.elapsed;this.area(zero,140,this.shieldMax*this.b('shieldBurst')/100,'#77e9d3',{crit:false})}this.hp=Math.max(0,this.hp-harm);if(this.hp<=0){if(this.b('emergency')&&!this.reviveUsed){this.reviveUsed=true;this.hp=this.stats.maxHP*this.b('emergency')/100}else{this.state='over';return}}}else{const move=Math.min(d-contact,e.speed*slow*dt);e.x-=e.x/d*move;e.y-=e.y/d*move}}
+  this.resolveDeaths();this.enemies=this.enemies.filter(e=>e.hp>0);if(this.gainLevel())return;if(this.remaining<=1e-8)this.stageEnd()
+ }
 }

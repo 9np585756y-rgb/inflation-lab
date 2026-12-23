@@ -1,7 +1,7 @@
-import {UPGRADES,RARITIES} from './upgrades.js?v=03';
-// Ver.0.3 — バランスはすべて暫定値。ここで調整する。
+import {UPGRADES,RARITIES} from './upgrades.js?v=04';
+// Ver.0.4 — バランスはすべて暫定値。ここで調整する。
 export const CONFIG = {
-  version:'0.3',rarities:RARITIES,stagePoints:1,rerolls:2, player:{maxHP:100,power:1,rate:1,range:1},
+  version:'0.4',rarities:RARITIES,stagePoints:1,rerolls:2,weaponRerolls:1, player:{maxHP:100,power:1,rate:1,range:1},
   arena:{size:640,contactRadius:27},
   stage:{seconds:20,count:10,density:[1.5,1.9,2.4,3,3.8,4.8,6,7.5,9.5,12],spawnInterval:1.10,healFraction:.12,hpGrowth:1.32,damageGrowth:1.15,speedGrowth:1.03,maxEnemies:220},
   xp:{base:40,growth:1.19,maxRequirement:1800},
@@ -14,15 +14,24 @@ export const CONFIG = {
     {id:'boss',name:'オーバーシア',hp:960,speed:29,damage:30,xp:500,r:28,color:'#ff527e',unlock:10,weight:0}
   ],
   weapons:[
-    {id:'pulse',name:'パルスキャノン',type:'直接攻撃',icon:'✦',color:'#73ffdc',desc:'近い敵へ高エネルギー弾を発射',damage:12,interval:.78,range:230},
-    {id:'laser',name:'貫通レーザー',type:'直接攻撃',icon:'╱',color:'#77caff',desc:'直線上の複数の敵を貫通',damage:17,interval:1.5,range:330},
-    {id:'chain',name:'連鎖電撃',type:'直接攻撃',icon:'ϟ',color:'#f9df7c',desc:'近くの敵へ電撃が連鎖',damage:12,interval:1.2,range:240},
-    {id:'drone',name:'攻撃ドローン',type:'衛星',icon:'◇',color:'#80e5f7',desc:'周回するドローンが独立して射撃',damage:9,interval:.7,range:185},
-    {id:'satellite',name:'レーザー衛星',type:'衛星',icon:'◎',color:'#b7a0ff',desc:'周回衛星から貫通光線を放つ',damage:20,interval:1.65,range:260},
-    {id:'blade',name:'回転ブレード',type:'衛星',icon:'◈',color:'#f9a3c8',desc:'高速回転刃が接近敵を切断',damage:15,interval:.25,range:42},
-    {id:'barrier',name:'エネルギーバリア',type:'フィールド',icon:'⬡',color:'#77e9d3',desc:'ダメージを吸収し毎秒シールドを再生',capacity:35,regen:6},
-    {id:'shock',name:'電磁衝撃波',type:'フィールド',icon:'◉',color:'#68abff',desc:'コアの周囲へ範囲衝撃波',damage:24,interval:2.2,range:145},
-    {id:'plasma',name:'プラズマ領域',type:'フィールド',icon:'✺',color:'#e995ff',desc:'持続する領域で範囲ダメージ',damage:6,interval:.3,range:100}
+    {id:'pulse',name:'パルスキャノン',type:'直接攻撃',element:'エネルギー',tags:['高速連射','会心特化'],icon:'✦',color:'#73ffdc',desc:'高速エネルギー弾',damage:12,interval:.78,range:230},
+    {id:'laser',name:'貫通レーザー',type:'直接攻撃',element:'光',tags:['レーザー特化','会心特化'],icon:'╱',color:'#77caff',desc:'直線上の敵を貫通',damage:17,interval:1.5,range:330},
+    {id:'chain',name:'連鎖電撃',type:'直接攻撃',element:'電撃',tags:['連鎖電撃','高速連射'],icon:'ϟ',color:'#f9df7c',desc:'敵から敵へ電撃を伝導',damage:12,interval:1.2,range:240},
+    {id:'rail',name:'レールガン',type:'直接攻撃',element:'物理',tags:['会心特化','背水特化'],icon:'➤',color:'#fbce8a',desc:'高威力貫通弾・固有会心率25%',damage:54,interval:2.4,range:360},
+    {id:'missile',name:'ミサイルランチャー',type:'直接攻撃',element:'熱',tags:['爆発連鎖','高速連射'],icon:'▲',color:'#fa9162',desc:'追尾ミサイルで範囲爆発',damage:25,interval:1.8,range:300},
+    {id:'void',name:'ヴォイドキャノン',type:'直接攻撃',element:'重力',tags:['重力制御','フィールド制圧'],icon:'●',color:'#b79aff',desc:'着弾付近に重力場を生成',damage:18,interval:2.1,range:280},
+    {id:'drone',name:'攻撃ドローン',type:'衛星',element:'物理',tags:['衛星艦隊','高速連射','会心特化'],icon:'◇',color:'#80e5f7',desc:'周回ドローンが独立射撃',damage:9,interval:.7,range:185,orbit:95,orbitRate:1.15},
+    {id:'satellite',name:'レーザー衛星',type:'衛星',element:'光',tags:['衛星艦隊','レーザー特化'],icon:'◎',color:'#b7a0ff',desc:'周回衛星から貫通光線',damage:20,interval:1.65,range:260,orbit:150,orbitRate:.7},
+    {id:'blade',name:'回転ブレード',type:'衛星',element:'物理',tags:['衛星艦隊','会心特化','高速連射'],icon:'◈',color:'#f9a3c8',desc:'回転刃で接近敵を切断',damage:15,interval:.25,range:42,orbit:70,orbitRate:3.1},
+    {id:'missileSat',name:'ミサイル衛星',type:'衛星',element:'熱',tags:['衛星艦隊','爆発連鎖','高速連射'],icon:'△',color:'#ffad69',desc:'周回衛星から追尾爆発弾',damage:16,interval:1.5,range:230,orbit:120,orbitRate:1.1},
+    {id:'tesla',name:'テスラ衛星',type:'衛星',element:'電撃',tags:['衛星艦隊','連鎖電撃'],icon:'ϟ',color:'#f3e36e',desc:'衛星を起点に連鎖電撃',damage:11,interval:1.1,range:170,orbit:110,orbitRate:1.3},
+    {id:'support',name:'支援ドローン',type:'衛星',element:'エネルギー',tags:['衛星艦隊','バリア反撃'],icon:'✚',color:'#7ff2bb',desc:'1機につき全火力+8%、小型バリア供給',capacity:12,regen:2,orbit:60,orbitRate:1},
+    {id:'barrier',name:'エネルギーバリア',type:'フィールド',element:'エネルギー',tags:['バリア反撃','フィールド制圧'],icon:'⬡',color:'#77e9d3',desc:'吸収・シールド再生',capacity:35,regen:6},
+    {id:'shock',name:'電磁衝撃波',type:'フィールド',element:'電撃',tags:['フィールド制圧','連鎖電撃'],icon:'◉',color:'#68abff',desc:'範囲衝撃波・押し戻し',damage:24,interval:2.2,range:145},
+    {id:'plasma',name:'プラズマ領域',type:'フィールド',element:'熱',tags:['フィールド制圧','爆発連鎖'],icon:'✺',color:'#e995ff',desc:'持続領域・残留ダメージ',damage:6,interval:.3,range:100},
+    {id:'gravity',name:'重力炉',type:'フィールド',element:'重力',tags:['重力制御','フィールド制圧','爆発連鎖'],icon:'⊙',color:'#aa92f5',desc:'敵集団へ重力場を生成',damage:12,interval:2.6,range:180},
+    {id:'photon',name:'光子リング',type:'フィールド',element:'光',tags:['レーザー特化','フィールド制圧'],icon:'☼',color:'#a3e9ff',desc:'全周方向に光の波を放射',damage:19,interval:1.6,range:155},
+    {id:'reactor',name:'暴走リアクター',type:'フィールド',element:'エネルギー',tags:['背水特化','フィールド制圧'],icon:'✹',color:'#ff7b9c',desc:'HP低下で火力上昇・残留ダメージ',damage:13,interval:.8,range:115}
   ],
   upgrades:UPGRADES
 };
