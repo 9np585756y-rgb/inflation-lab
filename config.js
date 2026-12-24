@@ -1,9 +1,9 @@
-import {UPGRADES,RARITIES} from './upgrades.js?v=08';
-// Ver.0.8 — バランスはすべて暫定値。ここで調整する。
+import {UPGRADES,RARITIES} from './upgrades.js?v=10';
+// Ver.1.0 — バランスはすべて暫定値。ここで調整する。
 export const CONFIG = {
-  version:'0.8',rarities:RARITIES,stagePoints:1,rerolls:2,weaponRerolls:1, weaponChoices:5, weaponPicks:2, chest:{normalChance:.012,eliteChance:.35,luckyChance:.15,maxPerStage:1,normalCount:3,luckyCount:5}, player:{maxHP:100,power:1,rate:1,range:1},
+  version:'1.0',rarities:RARITIES,stagePoints:1,rerolls:2,weaponRerolls:1, weaponChoices:5, weaponPicks:2, chest:{normalChance:.03,eliteChance:.35,luckyChance:.15,maxPerStage:2,normalCount:3,luckyCount:5}, player:{maxHP:100,power:1,rate:1,range:1},
   difficulties:[{id:'normal',name:'01 — NORMAL',hp:1,damage:1,speed:1,density:1},{id:'overload',name:'02 — OVERLOAD',hp:3,damage:2,speed:1.15,density:1.5}],
-  movement:{speed:100,margin:32},
+  movement:{speed:120,margin:32},
   hidden:{firstWeapon:.08,nextWeapon:.22,firstChest:.025,nextChest:.07},
   stones:[
     {id:'stonePower',name:'パワーストーン',short:'力',color:'#b578ff',desc:'未知の物質・収集専用'},
@@ -18,7 +18,7 @@ export const CONFIG = {
     {type:'衛星',name:'ARMADA',color:'#bda0ff',steps:['展開数＋1','火力＋50%','攻撃速度＋40%','展開数さらに＋2','終末艦隊：展開数2倍・母艦総攻撃']},
     {type:'フィールド',name:'DOMINION',color:'#61e5cb',steps:['範囲・バリア容量＋30%','発動・再生速度＋40%','追加発動30%','範囲火力2倍','絶対支配領域：範囲2倍・重複3倍・超広域爆発']}
   ],
-  arena:{size:640,world:2560,contactRadius:27}, pickups:{heart:20,chance:.012,maxHealth:2,radius:32}, combat:{invulnerability:.7,maxEnemyShots:120},
+  arena:{size:640,world:2560,contactRadius:27}, pickups:{heart:20,chance:.012,maxHealth:2,radius:32,magnetChance:.006,maxMagnets:1,xpCap:180,xpRadius:46}, combat:{invulnerability:.7,maxEnemyShots:120},
   stage:{seconds:20,count:10,density:[3,5.7,8.64,12,15.2,19.2,24,30,38,48],spawnInterval:1.10,healFraction:.12,hpGrowth:1.32,damageGrowth:1,speedGrowth:1.03,maxEnemies:500},
   xp:{base:50,growth:1.28,maxRequirement:3000},
   limits:{slots:6,rate:12,range:3,weaponLevel:15,maxEffects:220,maxProjectiles:180,maxCount:12},
@@ -27,9 +27,9 @@ export const CONFIG = {
     {id:'fast',name:'ランナー',hp:5,speed:67,damage:10,xp:4,r:6,color:'#ffd16e',unlock:2,weight:18},
     {id:'heavy',name:'ガーディアン',hp:22,speed:29,damage:20,xp:10,r:12,color:'#c190fa',unlock:3,weight:13},
     {id:'elite',name:'エリート',hp:75,speed:34,damage:30,xp:35,r:17,color:'#f86cad',unlock:6,weight:4},
-    {id:'shooter',name:'シューター',hp:12,speed:43,damage:10,xp:5,r:9,color:'#ff9e59',unlock:2,weight:12},
-    {id:'sniper',name:'スナイパー',hp:24,speed:35,damage:20,xp:8,r:10,color:'#ff5a87',unlock:4,weight:7},
-    {id:'bomber',name:'ボンバー',hp:35,speed:37,damage:20,xp:12,r:12,color:'#f5bd50',unlock:6,weight:6},
+    {id:'shooter',name:'シューター',hp:12,speed:43,damage:10,xp:5,r:9,color:'#ff9e59',unlock:2,weight:8.4},
+    {id:'sniper',name:'スナイパー',hp:24,speed:35,damage:20,xp:8,r:10,color:'#ff5a87',unlock:4,weight:4.9},
+    {id:'bomber',name:'ボンバー',hp:35,speed:37,damage:20,xp:12,r:12,color:'#f5bd50',unlock:6,weight:4.2},
     {id:'boss',name:'オーバーシア',hp:960,speed:29,damage:40,xp:150,r:28,color:'#ff527e',unlock:10,weight:0}
   ],
   weapons:[
@@ -52,5 +52,7 @@ export const CONFIG = {
     {id:'photon',name:'光子リング',type:'フィールド',element:'光',tags:['レーザー特化','フィールド制圧'],icon:'☼',color:'#a3e9ff',desc:'全周方向に光の波を放射',damage:19,interval:1.6,range:155},
     {id:'reactor',name:'暴走リアクター',type:'フィールド',element:'エネルギー',tags:['高速機動','背水特化','フィールド制圧'],icon:'✹',color:'#ff7b9c',desc:'HP低下で火力上昇・残留ダメージ',damage:13,interval:.8,range:115}
   ],
+  evolutions:{"pulse": {"name": "ガトリングノヴァ", "icon": "✺", "color": "#60ffe0", "desc": "扇状の追加弾を大量連射"}, "laser": {"name": "オメガレーザー", "icon": "╱", "color": "#93d9ff", "desc": "太い3方向レーザーで薙ぎ払い"}, "chain": {"name": "サンダーネット", "icon": "ϟ", "color": "#ffe976", "desc": "複数の敵へ電撃を枝分かれ"}, "rail": {"name": "デストロイヤー", "icon": "➤", "color": "#ffcf8b", "desc": "極太貫通弾と衝撃波"}, "missile": {"name": "カタストロフ", "icon": "▲", "color": "#ff9a61", "desc": "着弾後に小型ミサイルへ分裂"}, "void": {"name": "ダークマター", "icon": "●", "color": "#d0a4ff", "desc": "弾の軌道で敵を吸引"}, "drone": {"name": "ナノマシン艦隊", "icon": "◇", "color": "#8ff6ff", "desc": "追加の小型機群による追尾弾"}, "satellite": {"name": "オービタルレイ", "icon": "◎", "color": "#d1b5ff", "desc": "衛星間を連結するレーザー"}, "blade": {"name": "ファントムブレード", "icon": "◈", "color": "#ffa8d7", "desc": "周回刃から外側へ斬撃を放つ"}, "missileSat": {"name": "メテオクラスター", "icon": "△", "color": "#ffd288", "desc": "複数目標へのミサイルの雨"}, "tesla": {"name": "テスラケージ", "icon": "ϟ", "color": "#fff393", "desc": "衛星を結ぶ電撃結界"}, "support": {"name": "マザーシップ", "icon": "✚", "color": "#a6ffd0", "desc": "小型支援機を増援・補給パルス"}, "barrier": {"name": "イージスシステム", "icon": "⬡", "color": "#9affde", "desc": "バリア容量増加・吸収時に反撃波"}, "shock": {"name": "EMPテンペスト", "icon": "◉", "color": "#89c9ff", "desc": "多重衝撃波で敵を麻痺"}, "plasma": {"name": "ヘルファイア", "icon": "✺", "color": "#ff8eb0", "desc": "移動経路に燃焼領域を生成"}, "gravity": {"name": "ブラックホール", "icon": "⊙", "color": "#bb8eff", "desc": "広範囲吸引後に大爆発"}, "photon": {"name": "ハイペリオン", "icon": "☼", "color": "#b7faff", "desc": "時間差で三重の拡散光輪"}, "reactor": {"name": "メルトダウン", "icon": "✹", "color": "#ff8a8a", "desc": "周期的に超広範囲爆発"}},
+  zones:{startStage:2,radius:76,healPerSecond:6,speedBonus:.35,speedDuration:3,damage:20,power:2},
   upgrades:UPGRADES
 };
