@@ -1,5 +1,5 @@
 export const RARITIES=[{name:'COMMON',cost:0,color:'#c3cbd3'},{name:'RARE',cost:1,color:'#65b4ff'},{name:'EPIC',cost:3,color:'#cf95ff'},{name:'LEGENDARY',cost:5,color:'#ffd16e'}];
-export const DECKS=["レーザー特化","衛星艦隊","高速連射","連鎖電撃","爆発連鎖","フィールド制圧","バリア反撃","重力制御","会心特化","背水特化"];
+export const DECKS=["レーザー特化","衛星艦隊","高速連射","連鎖電撃","爆発連鎖","フィールド制圧","バリア反撃","重力制御","会心特化","背水特化","高速機動","回避反撃","資源回収"];
 export const UPGRADES=[
  {
   "id": "power",
@@ -954,6 +954,18 @@ export const UPGRADES=[
    "その他・特殊",
    "火力"
   ]
- }
+ },
+{"id": "moveSpeed", "category": "高速機動", "name": "機動力増幅", "effect": "移動速度増加（%）", "values": [15, 22.5, 30, 45], "tags": ["高速機動"]},
+{"id": "kinetic", "category": "高速機動", "name": "運動エネルギー", "effect": "移動中の全兵器火力増加（%）", "values": [30, 45, 60, 90], "tags": ["高速機動"]},
+{"id": "moveAccel", "category": "高速機動", "name": "加速駆動", "effect": "連続移動1秒ごとに速度増加・10秒上限（%）", "values": [5, 7.5, 10, 15], "tags": ["高速機動"]},
+{"id": "trail", "category": "高速機動", "name": "残光軌跡", "effect": "移動軌跡の持続ダメージ・基準火力比（%）", "values": [20, 30, 40, 60], "tags": ["高速機動"]},
+{"id": "phase", "category": "回避反撃", "name": "位相回避", "effect": "被弾後無敵時間延長（秒）", "values": [0.2, 0.3, 0.4, 0.6], "tags": ["回避反撃"]},
+{"id": "evadeRate", "category": "回避反撃", "name": "反応加速", "effect": "ニアミス後3秒間の攻撃速度増加（%）", "values": [30, 45, 60, 90], "tags": ["回避反撃"]},
+{"id": "evadePulse", "category": "回避反撃", "name": "カウンターパルス", "effect": "ニアミス時の衝撃波・基準火力比（%）", "values": [100, 150, 200, 300], "tags": ["回避反撃"]},
+{"id": "evadePower", "category": "回避反撃", "name": "精密回避", "effect": "ステージ中ニアミス1回ごとの火力増加（%）", "values": [2, 3, 4, 6], "tags": ["回避反撃"]},
+{"id": "magnet", "category": "資源回収", "name": "磁力回収", "effect": "アイテム回収半径増加（%）", "values": [40, 60, 80, 120], "tags": ["資源回収"]},
+{"id": "recoveryDrop", "category": "資源回収", "name": "再生資源", "effect": "回復アイテム出現率増加（%）", "values": [25, 37.5, 50, 75], "tags": ["資源回収"]},
+{"id": "pickupPower", "category": "資源回収", "name": "資源変換", "effect": "ステージ中回収1個ごとの火力増加（%）", "values": [5, 7.5, 10, 15], "tags": ["資源回収"]},
+{"id": "overheal", "category": "資源回収", "name": "過剰回復", "effect": "回復超過分を一時バリアへ変換（%）", "values": [50, 75, 100, 150], "tags": ["資源回収"]}
 ];
 export function describe(u,rank){return u.effect+' ＋'+u.values[rank]}
