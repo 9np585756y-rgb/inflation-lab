@@ -1,15 +1,17 @@
-import {UPGRADES,RARITIES} from './upgrades.js?v=06';
-// Ver.0.6 — バランスはすべて暫定値。ここで調整する。
+import {UPGRADES,RARITIES} from './upgrades.js?v=07';
+// Ver.0.7 — バランスはすべて暫定値。ここで調整する。
 export const CONFIG = {
-  version:'0.6',rarities:RARITIES,stagePoints:1,rerolls:2,weaponRerolls:1, weaponChoices:5, weaponPicks:2, chest:{normalChance:.004,eliteChance:.35,luckyChance:.15,maxPerStage:1,normalCount:3,luckyCount:5}, player:{maxHP:100,power:1,rate:1,range:1},
+  version:'0.7',rarities:RARITIES,stagePoints:1,rerolls:2,weaponRerolls:1, weaponChoices:5, weaponPicks:2, chest:{normalChance:.004,eliteChance:.35,luckyChance:.15,maxPerStage:1,normalCount:3,luckyCount:5}, player:{maxHP:100,power:1,rate:1,range:1},
+  difficulties:[{id:'normal',name:'01 — NORMAL',hp:1,damage:1,speed:1,density:1},{id:'overload',name:'02 — OVERLOAD',hp:3,damage:2,speed:1.15,density:1.5}],
+  movement:{speed:100,margin:32},
   hidden:{firstWeapon:.08,nextWeapon:.22,firstChest:.025,nextChest:.07},
   stones:[
-    {id:'stonePower',name:'パワーストーン',short:'力',color:'#b578ff',desc:'全兵器火力2倍'},
-    {id:'stoneSpace',name:'スペースストーン',short:'空間',color:'#539dff',desc:'射程・攻撃範囲2倍'},
-    {id:'stoneTime',name:'タイムストーン',short:'時間',color:'#54dd8b',desc:'全兵器攻撃速度2倍'},
-    {id:'stoneReality',name:'リアリティストーン',short:'現実',color:'#ff626f',desc:'敵の最大HP半減'},
-    {id:'stoneMind',name:'マインドストーン',short:'精神',color:'#f7d452',desc:'経験値2倍'},
-    {id:'stoneSoul',name:'ソウルストーン',short:'魂',color:'#ff9c48',desc:'与ダメージの5%をHP回復'}
+    {id:'stonePower',name:'パワーストーン',short:'力',color:'#b578ff',desc:'未知の物質・収集専用'},
+    {id:'stoneSpace',name:'スペースストーン',short:'空間',color:'#539dff',desc:'未知の物質・収集専用'},
+    {id:'stoneTime',name:'タイムストーン',short:'時間',color:'#54dd8b',desc:'未知の物質・収集専用'},
+    {id:'stoneReality',name:'リアリティストーン',short:'現実',color:'#ff626f',desc:'未知の物質・収集専用'},
+    {id:'stoneMind',name:'マインドストーン',short:'精神',color:'#f7d452',desc:'未知の物質・収集専用'},
+    {id:'stoneSoul',name:'ソウルストーン',short:'魂',color:'#ff9c48',desc:'未知の物質・収集専用'}
   ],
   synergy:[
     {type:'直接攻撃',name:'OVERDRIVE',color:'#78caff',steps:['火力＋30%','攻撃速度＋30%','追加攻撃25%','会心率＋25pt・会心倍率＋100pt','無限砲火：常時追加攻撃・5秒周期の超過駆動']},
@@ -17,7 +19,7 @@ export const CONFIG = {
     {type:'フィールド',name:'DOMINION',color:'#61e5cb',steps:['範囲・バリア容量＋30%','発動・再生速度＋40%','追加発動30%','範囲火力2倍','絶対支配領域：範囲2倍・重複3倍・超広域爆発']}
   ],
   arena:{size:640,contactRadius:27},
-  stage:{seconds:20,count:10,density:[6,7.6,9.6,12,15.2,19.2,24,30,38,48],spawnInterval:1.10,healFraction:.12,hpGrowth:1.32,damageGrowth:1.15,speedGrowth:1.03,maxEnemies:500},
+  stage:{seconds:20,count:10,density:[3,5.7,8.64,12,15.2,19.2,24,30,38,48],spawnInterval:1.10,healFraction:.12,hpGrowth:1.32,damageGrowth:1.15,speedGrowth:1.03,maxEnemies:500},
   xp:{base:50,growth:1.28,maxRequirement:3000},
   limits:{slots:6,rate:12,range:3,weaponLevel:15,maxEffects:220,maxProjectiles:180,maxCount:12},
   enemies:[
