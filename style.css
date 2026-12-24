@@ -72,3 +72,28 @@ header>div:first-child{display:none}.header-actions{display:flex!important;gap:4
 @media(max-width:600px) and (orientation:portrait){.topline>div{padding:5px 6px}.weapon-strip{bottom:max(76px,calc(env(safe-area-inset-bottom) + 65px));left:8px;transform:none;gap:4px}.strip-chip{width:33px;height:31px}.strip-chip i{font-size:18px}.hp{width:min(66vw,320px)}.panel .choice{min-height:65px;padding:7px}.panel .choice b{font-size:14px}.panel .choice span,.panel .choice .choice-reason{font-size:11px}.zone-status{top:160px}.evo-toast{top:24%}.panel-ready .setup-choice{font-size:12px;min-height:35px}.panel-ready .run-guide{font-size:10px}}
 @media(orientation:landscape) and (max-height:550px){.topline>div{padding:4px 6px}.topline small{font-size:9px}.weapon-strip{gap:3px}.strip-chip{width:31px;height:31px}.strip-chip i{font-size:18px}.evo-toast{top:18%;padding:8px}.panel-weapon,.panel-upgrade{width:min(86vw,760px);max-height:calc(100dvh - 51px)}.panel .choice b{font-size:12px}.panel .choice span,.panel .choice .choice-reason{font-size:10px}.panel .primary{min-height:35px;font-size:14px}.panel-ready .setup-choice{min-height:32px;font-size:11px}.zone-status{top:82px}.run-guide{padding:3px;font-size:10px}.panel-ready .starter-evolve{font-size:10px!important}}
 @media(prefers-reduced-motion:reduce){.evo-in{animation:none}}
+
+/* 1.1: Explicit HUD anchors prevent a stretched ultimate overlay. */
+.ultimate-hud{left:auto;right:max(10px,env(safe-area-inset-right));bottom:auto;top:64px;width:min(170px,44vw);max-width:none;height:auto;max-height:32px;gap:6px;padding:5px 7px;pointer-events:none;white-space:nowrap;overflow:hidden}
+.ultimate-hud b{flex:0 0 auto;font-size:10px;line-height:15px}
+.ultimate-hud .track{min-width:20px;flex:1;height:5px}
+.bottom-hud{display:contents}
+@media(max-width:600px) and (orientation:portrait){
+ .progress{width:46vw;min-width:0}
+ .ultimate-hud{top:max(107px,calc(env(safe-area-inset-top) + 100px));width:min(170px,44vw);right:8px}
+ .chest-hud{top:max(137px,calc(env(safe-area-inset-top) + 130px));left:auto;right:8px;bottom:auto}
+ .zone-status{top:max(169px,calc(env(safe-area-inset-top) + 162px))}
+ .bottom-hud{position:absolute;z-index:5;left:max(8px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;width:min(66vw,320px);pointer-events:none}
+ .bottom-hud .weapon-strip{position:static;transform:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%}
+ .bottom-hud .strip-chip{width:min(100%,33px);height:31px}
+ .bottom-hud .hp{position:static;width:100%;margin:0}
+}
+@media(orientation:landscape) and (max-height:550px){.ultimate-hud{top:52px}}
+/* Keep the weapon strip above health on all viewport sizes. */
+.bottom-hud{position:absolute;z-index:5;left:max(8px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;width:min(52vw,320px);pointer-events:none}
+.bottom-hud .weapon-strip{position:static;transform:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;width:100%}
+.bottom-hud .strip-chip{width:min(100%,39px)}
+.bottom-hud .hp{position:static;width:100%;margin:0}
+.chest-hud{right:auto;bottom:auto;width:max-content;max-width:44vw;pointer-events:none}
+@media(max-width:600px) and (orientation:portrait){.bottom-hud{width:min(66vw,320px)}.bottom-hud .strip-chip{width:min(100%,33px)}.chest-hud{left:auto;right:8px}}
+@media(orientation:landscape) and (max-height:550px){.bottom-hud .strip-chip{width:min(100%,31px)}}
