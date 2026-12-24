@@ -1,5 +1,5 @@
-import {CONFIG} from './config.js?v=10';
-import {DECKS} from './upgrades.js?v=10';
+import {CONFIG} from './config.js?v=11';
+import {DECKS} from './upgrades.js?v=11';
 const zero={x:0,y:0},dist=(a,b=zero)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(n,max)=>Math.min(max,Math.max(0,n));
 const dist2=(a,b=zero)=>(a.x-b.x)**2+(a.y-b.y)**2;
 const caps={crit:100,armor:75,regen:25,leech:5,slow:70,orbitCount:11,pulseCount:11,laserCount:11,chainCount:16,laserRepeat:100,teamwork:100,stunChance:100,fieldRepeat:100,supercrit:100,followup:6,singularity:8,moveSpeed:100,phase:.9,magnet:200,recoveryDrop:200};
