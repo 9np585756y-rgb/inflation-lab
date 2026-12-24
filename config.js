@@ -1,7 +1,7 @@
-import {UPGRADES,RARITIES} from './upgrades.js?v=10';
-// Ver.1.0 — バランスはすべて暫定値。ここで調整する。
+import {UPGRADES,RARITIES} from './upgrades.js?v=11';
+// Ver.1.1 — バランスはすべて暫定値。ここで調整する。
 export const CONFIG = {
-  version:'1.0',rarities:RARITIES,stagePoints:1,rerolls:2,weaponRerolls:1, weaponChoices:5, weaponPicks:2, chest:{normalChance:.03,eliteChance:.35,luckyChance:.15,maxPerStage:2,normalCount:3,luckyCount:5}, player:{maxHP:100,power:1,rate:1,range:1},
+  version:'1.1',rarities:RARITIES,stagePoints:1,rerolls:2,weaponRerolls:1, weaponChoices:5, weaponPicks:2, chest:{normalChance:.03,eliteChance:.35,luckyChance:.15,maxPerStage:2,normalCount:3,luckyCount:5}, player:{maxHP:100,power:1,rate:1,range:1},
   difficulties:[{id:'normal',name:'01 — NORMAL',hp:1,damage:1,speed:1,density:1},{id:'overload',name:'02 — OVERLOAD',hp:3,damage:2,speed:1.15,density:1.5}],
   movement:{speed:120,margin:32},
   hidden:{firstWeapon:.08,nextWeapon:.22,firstChest:.025,nextChest:.07},
@@ -19,7 +19,7 @@ export const CONFIG = {
     {type:'フィールド',name:'DOMINION',color:'#61e5cb',steps:['範囲・バリア容量＋30%','発動・再生速度＋40%','追加発動30%','範囲火力2倍','絶対支配領域：範囲2倍・重複3倍・超広域爆発']}
   ],
   arena:{size:640,world:2560,contactRadius:27}, pickups:{heart:20,chance:.012,maxHealth:2,radius:32,magnetChance:.006,maxMagnets:1,xpCap:180,xpRadius:46}, combat:{invulnerability:.7,maxEnemyShots:120},
-  stage:{seconds:20,count:10,density:[3,5.7,8.64,12,15.2,19.2,24,30,38,48],spawnInterval:1.10,healFraction:.12,hpGrowth:1.32,damageGrowth:1,speedGrowth:1.03,maxEnemies:500},
+  stage:{seconds:20,count:10,density:[3.6,7.2,12,17,24,31,39,49,61,75],spawnInterval:1.10,healFraction:.12,hpGrowth:1.50,damageGrowth:1.10,speedGrowth:1.045,maxEnemies:650},
   xp:{base:50,growth:1.28,maxRequirement:3000},
   limits:{slots:6,rate:12,range:3,weaponLevel:15,maxEffects:220,maxProjectiles:180,maxCount:12},
   enemies:[
